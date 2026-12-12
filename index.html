@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ekatra · C-DAC Kharghar</title>
-<meta name="theme-color" content="#0c0d0f">
+<meta name="theme-color" content="#1A4FA0">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234338ca'/%3E%3Cstop offset='1' stop-color='%23f59e0b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='44' font-family='Arial' font-weight='700' font-size='34' text-anchor='middle' fill='white'%3EE%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Noto+Sans+Devanagari:wght@700;800&display=swap" rel="stylesheet">
@@ -2762,10 +2762,318 @@ html.rm .ot12-drill{animation:none}
 @media (max-width:640px){#qa12 [data-qa=event],#qa12 [data-qa=rem],#qa12 [data-qa=part],#qa12 [data-qa=cmd]{display:none}}
 @media (max-width:640px){.bc12{display:none}}
 
+/* ===== Dec 2026 · Admin console ===== */
+.adm-bar{display:flex;align-items:flex-end;gap:12px;margin:4px 0 16px;border-bottom:1px solid var(--line)}
+.adm-bar .adm-tabs{border-bottom:0;margin-bottom:0;flex:1}
+.adm-bar .adm-acts{padding-bottom:6px}
+.adm-warn{background:color-mix(in srgb,#f59e0b 9%,var(--surface,#fff));border-color:color-mix(in srgb,#f59e0b 35%,var(--line))}
+.adm-warn code,.adm-steps code{font-size:12px;background:var(--hover);padding:1px 5px;border-radius:4px}
+.adm-st{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:color-mix(in srgb,var(--c) 85%,var(--ink));white-space:nowrap}
+.adm-st i{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 18%,transparent)}
+.adm-ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm-quick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.adm-q{display:flex;gap:11px;align-items:center;text-align:left;padding:13px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--card,var(--surface));box-shadow:var(--sh);transition:border-color .15s,transform .15s,box-shadow .15s}
+.adm-q:hover{border-color:var(--p100);transform:translateY(-1px);box-shadow:0 6px 18px rgba(15,23,42,.08)}
+.adm-q svg{width:20px;height:20px;color:var(--p);flex:none;padding:9px;box-sizing:content-box;border-radius:10px;background:var(--p50)}
+.adm-q b{display:block;font-size:13.5px;font-weight:600}.adm-q small{display:block;color:var(--muted);font-size:12px}
+.adm-stack{display:flex;height:14px;border-radius:8px;overflow:hidden;gap:2px;background:var(--hover);margin:6px 0 14px}
+.adm-stack i{background:var(--c);min-width:6px}
+.adm-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px}
+.adm-lg{display:flex;align-items:center;gap:8px;border:0;background:none;padding:7px 8px;border-radius:8px;text-align:left;font-size:13px;color:var(--ink2)}
+.adm-lg:hover{background:var(--hover)}.adm-lg i{width:10px;height:10px;border-radius:3px;background:var(--c);flex:none}.adm-lg b{margin-left:auto;font-variant-numeric:tabular-nums}
+.adm-att .adm-ic{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--hover);font-size:15px;flex:none;font-weight:700;color:var(--ink2)}
+.adm-att.warn .adm-ic{background:color-mix(in srgb,#f59e0b 16%,var(--surface,#fff));color:#b45309}
+.adm-att .btn{flex:none}
+.adm-online{display:flex;flex-wrap:wrap;gap:6px}.adm-av{border:0;background:none;padding:0;border-radius:50%}
+.adm-kv{width:100%;border-collapse:collapse;font-size:13px}.adm-kv td{padding:7px 4px;border-bottom:1px solid var(--line2,#f1f5f9)}.adm-kv tr:last-child td{border-bottom:0}
+.adm-kv td:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.adm-kv tr.click{cursor:pointer}.adm-kv tr.click:hover td{background:var(--surface2)}
+.adm-tools select.inp{max-width:180px}
+.adm-bulk{position:sticky;top:64px;z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:9px 12px;margin-bottom:12px;border-radius:12px;background:var(--p50);border:1px solid var(--p100);box-shadow:0 6px 18px rgba(15,23,42,.06)}
+.adm-bulk .sp{flex:1}.adm-bulk svg{width:14px;height:14px}
+.adm-tbl-wrap{overflow-x:auto}
+.adm-tbl td{padding:8px 12px}.adm-tbl th.cb,.adm-tbl td.cb{width:34px;padding-right:0}
+.adm-tbl tr.sel td{background:color-mix(in srgb,var(--p) 5%,transparent)}
+.adm-tbl tbody tr:hover td{background:var(--surface2)}
+.adm-tbl td.r{text-align:right}.adm-tbl .n{text-align:right;font-variant-numeric:tabular-nums}
+.adm-nowrap{white-space:nowrap}
+.adm-who{display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;text-align:left;min-width:0}
+.adm-who b{display:block;font-weight:600;font-size:13.5px}.adm-who small{display:block;color:var(--muted);font-size:12px;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm-who:hover b{color:var(--p6);text-decoration:underline;text-underline-offset:2px}
+.adm-role{padding:4px 8px;font-size:13px}
+.adm-tags{display:flex;flex-wrap:wrap;gap:4px}
+.adm-more svg{width:16px;height:16px}
+.adm-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;font-weight:600;letter-spacing:.04em;background:var(--p50);color:var(--p7);padding:2px 7px;border-radius:6px}
+.adm-code.off{background:var(--hover);color:var(--muted);text-decoration:line-through}
+.adm-n{font-size:11px;opacity:.75;margin-left:2px}
+.adm-team{display:flex;gap:10px;align-items:center}.adm-team i{width:12px;height:12px;border-radius:4px;background:var(--c);flex:none}
+.adm-team b{display:block;font-weight:600}.adm-team small{display:block;color:var(--muted);font-size:12px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm-dan{color:var(--red)!important}
+.adm-dot{width:10px;height:10px;border-radius:3px;background:var(--c);display:inline-block;flex:none}
+.menu .adm-mdan b{color:var(--red)}
+.adm-rc{border-top:3px solid var(--c)}
+.adm-rh{display:flex;align-items:center;gap:8px;font-size:15px}.adm-rdot{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.adm-chipset{display:flex;flex-wrap:wrap;gap:6px}
+.adm-pchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:2px 10px 2px 2px;font-size:12.5px;font-weight:500}
+button.adm-pchip:hover{border-color:var(--p100);background:var(--p50)}
+.adm-yes{color:#16a34a;font-weight:700}.adm-own{font-size:11.5px;font-weight:600;background:var(--hover);padding:2px 8px;border-radius:20px;white-space:nowrap}
+.adm-perm td:not(:first-child),.adm-perm th:not(:first-child){text-align:center;width:120px}
+.adm-log{display:flex;flex-direction:column}
+.adm-ld{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:14px 0 6px}.adm-ld:first-child{padding-top:0}
+.adm-le{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line2,#f1f5f9);font-size:13.5px}.adm-le .grow{flex:1;min-width:0}
+/* person panel */
+.adm-ph{display:flex;gap:16px;align-items:center;margin-bottom:6px}.adm-ph .av.xl{width:64px;height:64px;font-size:22px}
+.adm-pn{font-size:18px;font-weight:700}
+.adm-sec{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}
+.adm-sh{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+.adm-lrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.adm-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.adm-facts div{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}.adm-facts span{display:block;font-size:11.5px;color:var(--muted)}.adm-facts b{font-size:12.5px;font-weight:600}
+.adm-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.adm-btns svg{width:14px;height:14px}
+.adm-inline{margin-top:12px;padding:12px;border:1px dashed var(--p100);border-radius:10px;background:var(--surface2)}
+.adm-danger .adm-sh{color:var(--red)}
+.adm-chk{display:flex;gap:8px;align-items:center;font-size:13px;margin-top:12px}
+/* bulk codes */
+.adm-cg{display:grid;grid-template-columns:1fr 240px;gap:20px}
+.adm-picks{display:flex;flex-wrap:wrap;gap:6px}.adm-picks .chip:not([style]){--c:var(--p)}
+.adm-plist{max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.adm-pi{display:flex;gap:10px;align-items:center;padding:7px 10px;border-bottom:1px solid var(--line2,#f1f5f9);cursor:pointer}
+.adm-pi:hover{background:var(--surface2)}.adm-pi .grow{flex:1;min-width:0}.adm-pi b{display:block;font-weight:500;font-size:13px}.adm-pi small{display:block;color:var(--muted);font-size:11.5px}
+.adm-cside{display:flex;flex-direction:column;gap:12px}
+.adm-cnt-big{background:var(--p50);border-radius:12px;padding:14px;text-align:center}.adm-cnt-big b{display:block;font-size:30px;color:var(--p7);font-weight:750}.adm-cnt-big span{font-size:12px;color:var(--muted)}
+.adm-steps{padding-left:20px;line-height:1.7;margin:0 0 10px}
+.nav .adm-cnt{background:#f59e0b}
+@media (max-width:1200px){.adm-quick{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:900px){.adm-quick{grid-template-columns:1fr 1fr}.adm-cg{grid-template-columns:1fr}.adm-facts{grid-template-columns:1fr}.adm-bar{flex-direction:column;align-items:stretch}.adm-tbl .hm{display:none}.adm-legend{grid-template-columns:1fr}}
+html[data-theme=dark] .adm-code{background:color-mix(in srgb,var(--p) 22%,var(--surface));color:color-mix(in srgb,var(--p) 50%,#fff)}
+html[data-theme=dark] .adm-q svg,html[data-theme=dark] .adm-cnt-big{background:color-mix(in srgb,var(--p) 16%,var(--surface))}
+html[data-theme=dark] .adm-cnt-big b{color:color-mix(in srgb,var(--p) 50%,#fff)}
+html[data-theme=dark] .adm-bulk{background:color-mix(in srgb,var(--p) 14%,var(--surface));border-color:var(--line)}
+/* the quick-action button must not cover a side panel's buttons */
+body:has(.overlay.drawer) .qa12,body:has(.overlay.drawer) .fab{visibility:hidden}
+
+/* =====================================================================
+   v13 LIGHT · 12 Dec 2026 — "One circle, infinite impact"
+   White and C-DAC blue (#1A4FA0), card grids, an orange quick-add
+   button, phone-style bottom tabs, team orbit, burndown, impact toasts.
+   Applies whenever the look is Light (Personalise → Appearance).
+   Dark and Midnight still work as before.
+   ===================================================================== */
+html[data-palette=cdac]{--a50:#EEF3FB;--a100:#DCE7F7;--a200:#BDD0EE;--a300:#8FB0E2;--a400:#5C88CF;--a500:#2F64B8;--a600:#1A4FA0;--a700:#154187;--a800:#12386F;--a900:#0F2F5C;--a950:#0A1F3D;
+ --a50-rgb:238,243,251;--a200-rgb:189,208,238;--a300-rgb:143,176,226;--a400-rgb:92,136,207;--a500-rgb:47,100,184;--a600-rgb:26,79,160;--a700-rgb:21,65,135}
+:root{--cdac:#1A4FA0;--sky13:#2E9BDB;--org13:#F59E0B;--ease13:cubic-bezier(.2,.8,.2,1)}
+html:not([data-theme=dark]){--bg:#F7F9FC;--surface:#fff;--surface2:#F7F9FC;--card:#fff;--hover:#EEF3FB;--line:#E3E9F2;--line2:#EDF1F7;--ink:#0F1B33;--ink2:#33425E;--muted:#5B6B85;
+ --sh13:0 1px 2px rgb(15 27 51/.05),0 4px 16px rgb(15 27 51/.06);--sh13b:0 8px 28px rgb(26 79 160/.18);--r13:16px}
+html:not([data-theme=dark]) body{background:var(--bg);color:var(--ink)}
+html:not([data-theme=dark]) h1,html:not([data-theme=dark]) h2,html:not([data-theme=dark]) .top h1,html:not([data-theme=dark]) .h12-greet{font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif}
+html:not([data-theme=dark]) #fxGlow,html:not([data-theme=dark]) #fxDots,html:not([data-theme=dark]) .app::before,html:not([data-theme=dark]) .app::after{display:none!important}
+
+/* ---- brand mark: one circle with a ring around it ---- */
+html:not([data-theme=dark]) .side .mark{border-radius:50%;background:var(--cdac);box-shadow:0 6px 16px rgb(26 79 160/.3);position:relative;overflow:visible}
+html:not([data-theme=dark]) .side .mark::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid rgb(46 155 219/.45);pointer-events:none}
+html:not([data-theme=dark]) .side .mark .infm-l{stroke:#fff}
+html:not([data-theme=dark]) .side .mark .infm-s{fill:#9FD3F5}
+
+/* ---- side rail ---- */
+html:not([data-theme=dark]) .side{background:#fff;border-right:1px solid var(--line);box-shadow:none}
+html:not([data-theme=dark]) .nav button{color:var(--muted);border-radius:14px;transition:background .2s,color .2s}
+html:not([data-theme=dark]) .nav button:hover{background:var(--hover);color:var(--ink)}
+html:not([data-theme=dark]) .nav button.on{background:#E8F0FB;color:var(--cdac);font-weight:700}
+html:not([data-theme=dark]) .nav button.on svg{stroke-width:2.3}
+html:not([data-theme=dark]) .nav .nav-ind{background:#E8F0FB!important;box-shadow:none!important}
+html:not([data-theme=dark]) .nav button.on::before{background:var(--cdac)}
+html:not([data-theme=dark]) .side .create,html:not([data-theme=dark]) .side .btn.grad{background:var(--org13)!important;color:#1d1300!important;border-color:transparent!important;box-shadow:0 8px 20px rgb(245 158 11/.35)!important}
+
+/* ---- top bar ---- */
+html:not([data-theme=dark]) .top{background:color-mix(in srgb,var(--bg) 88%,transparent);border-bottom-color:transparent}
+html:not([data-theme=dark]) .gs input{background:#fff;border-color:var(--line);border-radius:14px;box-shadow:var(--sh13)}
+html:not([data-theme=dark]) .icon-btn{border-radius:14px;background:#fff;border-color:var(--line)}
+
+/* ---- cards: white, soft shadow, rounder, lift on hover ---- */
+html:not([data-theme=dark]) .card,html:not([data-theme=dark]) .t12,html:not([data-theme=dark]) .h12-feed,html:not([data-theme=dark]) .rdc,html:not([data-theme=dark]) .tk{background:#fff;border-color:transparent!important;border-radius:var(--r13);box-shadow:var(--sh13)}
+html:not([data-theme=dark]) .card.click,html:not([data-theme=dark]) .card[data-act],html:not([data-theme=dark]) .rdc,html:not([data-theme=dark]) .tk,html:not([data-theme=dark]) .pc{transition:transform .25s var(--ease13),box-shadow .25s var(--ease13)}
+html:not([data-theme=dark]) .card.click:hover,html:not([data-theme=dark]) .card[data-act]:hover,html:not([data-theme=dark]) .rdc:hover,html:not([data-theme=dark]) .tk:hover,html:not([data-theme=dark]) .pc:hover{transform:translateY(-3px);box-shadow:var(--sh13b)}
+html:not([data-theme=dark]) .col{background:#EEF3FB;border-radius:18px}
+html:not([data-theme=dark]) .modal,html:not([data-theme=dark]) .menu{border-radius:20px;border-color:var(--line);box-shadow:0 20px 60px rgb(15 27 51/.18)}
+
+/* ---- buttons, fields, chips ---- */
+html:not([data-theme=dark]) .btn{border-radius:12px}
+html:not([data-theme=dark]) .btn.pri,html:not([data-theme=dark]) .btn.grad{background:var(--cdac);border-color:var(--cdac);color:#fff;box-shadow:0 4px 14px rgb(26 79 160/.25)}
+html:not([data-theme=dark]) .btn.pri:hover,html:not([data-theme=dark]) .btn.grad:hover{background:#154187}
+html:not([data-theme=dark]) .btn.pri:active{transform:scale(.97)}
+html:not([data-theme=dark]) .inp{border-radius:12px;border-color:var(--line)}
+html:not([data-theme=dark]) .inp:focus{border-color:var(--cdac);box-shadow:0 0 0 4px rgb(26 79 160/.14);outline:none}
+html:not([data-theme=dark]) .toggle{background:#fff;box-shadow:var(--sh13);border-radius:14px}
+html:not([data-theme=dark]) .toggle button.on{background:var(--cdac);color:#fff;border-radius:10px}
+html:not([data-theme=dark]) .toggle .fx-pill{background:var(--cdac)!important;border-radius:10px}
+html:not([data-theme=dark]) .toggle.fx-pilled button.on{color:#fff}
+html:not([data-theme=dark]) .toggle button.on .tier-you{background:rgb(255 255 255/.22);color:#fff}
+html:not([data-theme=dark]) .chip{border-radius:999px}
+html:not([data-theme=dark]) .chip.on{background:#E8F0FB;border-color:var(--cdac);color:var(--cdac)}
+html:not([data-theme=dark]) .bar{background:#E8F0FB;border-radius:8px}
+html:not([data-theme=dark]) .bar>i{border-radius:8px}
+html:not([data-theme=dark]) :focus-visible{outline:3px solid var(--sky13);outline-offset:2px}
+
+/* ---- Home hero: one solid C-DAC blue card with two soft circles ---- */
+html:not([data-theme=dark]) .h12-hero{background:var(--cdac)!important;color:#fff;border:0!important;border-radius:24px;box-shadow:var(--sh13b);position:relative;overflow:hidden}
+html:not([data-theme=dark]) .h12-hero::before{content:"";position:absolute;right:-80px;top:-110px;width:300px;height:300px;border-radius:50%;background:var(--sky13);opacity:.35;pointer-events:none}
+html:not([data-theme=dark]) .h12-hero::after{content:"";position:absolute;right:120px;bottom:-140px;width:240px;height:240px;border-radius:50%;background:#fff;opacity:.07;pointer-events:none}
+html:not([data-theme=dark]) .h12-hero>*{position:relative;z-index:1}
+html:not([data-theme=dark]) .h12-glow{display:none}
+html:not([data-theme=dark]) .h12-hero .h12-date,html:not([data-theme=dark]) .h12-hero .h12-sub,html:not([data-theme=dark]) .h12-hero .h12-txt,html:not([data-theme=dark]) .h12-hero summary,html:not([data-theme=dark]) .h12-hero .h12-today,html:not([data-theme=dark]) .h12-hero small,html:not([data-theme=dark]) .h12-hero .muted{color:rgb(255 255 255/.85)!important}
+html:not([data-theme=dark]) .h12-hero .h12-greet,html:not([data-theme=dark]) .h12-hero .h12-num,html:not([data-theme=dark]) .h12-hero b{color:#fff!important}
+html:not([data-theme=dark]) .h12-hero a{color:#fff}
+html:not([data-theme=dark]) .h12-hero .btn{background:rgb(255 255 255/.14);border-color:rgb(255 255 255/.25);color:#fff;box-shadow:none}
+html:not([data-theme=dark]) .h12-hero .btn.pri{background:#fff;color:var(--cdac);border-color:#fff}
+html:not([data-theme=dark]) .h12-hero .hmeta-btn,html:not([data-theme=dark]) .h12-hero .h12-pf,html:not([data-theme=dark]) .h12-hero .hfocus{background:rgb(255 255 255/.12)!important;border-color:rgb(255 255 255/.22)!important;color:#fff}
+html:not([data-theme=dark]) .h12-hero input{color:#fff}html:not([data-theme=dark]) .h12-hero input::placeholder{color:rgb(255 255 255/.65)}
+html:not([data-theme=dark]) .h12-hero .rg-bg{stroke:rgb(255 255 255/.2)!important}
+html:not([data-theme=dark]) .h12-hero .rg-fg{stroke:#fff!important}
+html:not([data-theme=dark]) .h12-hero .h12-today span,html:not([data-theme=dark]) .h12-hero .h12-pf>span{color:rgb(255 255 255/.85)!important}
+html:not([data-theme=dark]) .pg-hero{border-radius:22px;background:linear-gradient(120deg,#E8F0FB 0%,#fff 62%)!important;border:0!important;box-shadow:var(--sh13);position:relative;overflow:hidden}
+html:not([data-theme=dark]) .pg-hero::after{content:"";position:absolute;right:-60px;top:-90px;width:240px;height:240px;border-radius:50%;border:28px solid rgb(26 79 160/.06);pointer-events:none}
+
+/* ---- quick-add button: orange, rounded square, "New" label on wide screens ---- */
+html:not([data-theme=dark]) .qa12-fab{background:var(--org13)!important;color:#1d1300;border-radius:20px;width:auto;min-width:60px;height:60px;padding:0 22px 0 18px;display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;box-shadow:0 12px 30px rgb(245 158 11/.4),0 2px 6px rgb(0 0 0/.08)}
+html:not([data-theme=dark]) .qa12-fab::after{content:"New"}
+html:not([data-theme=dark]) .qa12-fab svg{width:26px;height:26px;stroke-width:2.6}
+html:not([data-theme=dark]) .qa12.open .qa12-fab{border-radius:20px}
+html:not([data-theme=dark]) .qa12-menu button span{background:#fff;border-color:var(--line);box-shadow:var(--sh13)}
+html:not([data-theme=dark]) .qa12-menu button i{background:#E8F0FB;border-color:transparent;color:var(--cdac);box-shadow:none}
+html:not([data-theme=dark]) .qa12-menu button:hover i{background:var(--cdac);color:#fff}
+
+/* ---- command palette (Ctrl + K) ---- */
+html:not([data-theme=dark]) .pal12-ov{background:rgb(10 20 40/.38)}
+html:not([data-theme=dark]) .pal12{background:#fff;border-color:transparent;border-radius:20px;box-shadow:0 20px 60px rgb(0 0 0/.25)}
+html:not([data-theme=dark]) .pal12-it.act{background:#E8F0FB}
+html:not([data-theme=dark]) .pal12-it.act .pal12-ic{background:var(--cdac)}
+html:not([data-theme=dark]) .pal12-pv{background:var(--bg)}
+
+/* ---- toasts ---- */
+html:not([data-theme=dark]) .toast{background:#0F1B33;color:#fff;border-radius:14px;box-shadow:0 12px 32px rgb(15 27 51/.3)}
+
+/* ---- phone: 5 bottom tabs with a pill behind the active icon ---- */
+@media (max-width:900px){
+ html:not([data-theme=dark]) .mob-nav{background:color-mix(in srgb,#fff 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ html:not([data-theme=dark]) .mob-nav button{color:var(--muted);font-weight:600;font-size:11.5px;gap:4px}
+ html:not([data-theme=dark]) .mob-nav button svg{width:56px;height:32px;padding:6px 18px;border-radius:16px;box-sizing:border-box;transition:background .25s var(--ease13),transform .25s var(--ease13)}
+ html:not([data-theme=dark]) .mob-nav button.on{color:var(--cdac)}
+ html:not([data-theme=dark]) .mob-nav button.on svg{background:#E8F0FB;stroke-width:2.3}
+ html:not([data-theme=dark]) .mob-nav button:active svg{transform:scale(.92)}
+ html:not([data-theme=dark]) .qa12-fab{height:56px;min-width:56px;padding:0 16px}
+ html:not([data-theme=dark]) .qa12-fab::after{content:none}
+ html:not([data-theme=dark]) .h12-hero{border-radius:20px}
+}
+
+/* ---- sign-in: light, one circle becomes ∞ ---- */
+html:not([data-theme=dark]) .auth.lp-auth{background:radial-gradient(circle at 30% 40%,#E3EEFF 0,#F7F9FC 62%);color:var(--ink)}
+html:not([data-theme=dark]) .lp2 .lp-bg .b1{background:#BFD7FF;opacity:.55}
+html:not([data-theme=dark]) .lp2 .lp-bg .b2{background:#CFE8F7;opacity:.6}
+html:not([data-theme=dark]) .lp2 .lp-dots{background-image:radial-gradient(rgb(26 79 160/.08) 1px,transparent 1px)}
+html:not([data-theme=dark]) #hiG stop{stop-color:var(--cdac)}
+html:not([data-theme=dark]) #hiG stop:nth-child(3),html:not([data-theme=dark]) #hiG stop:nth-child(4){stop-color:var(--sky13)}
+html:not([data-theme=dark]) .lp2-hi .hi-stroke{stroke:var(--a300)}html:not([data-theme=dark]) .lp2-hi .hi-glow{fill:#8FB0E2;opacity:.5}
+html:not([data-theme=dark]) .lp2-hi .hi-mean{color:var(--muted)}html:not([data-theme=dark]) .lp2-hi .hi-mean span:last-child{color:var(--cdac)}
+html:not([data-theme=dark]) .lp2 .lp-hello{color:var(--cdac)}
+html:not([data-theme=dark]) #lpGold stop{stop-color:var(--cdac)}html:not([data-theme=dark]) #lpGold stop:nth-child(2){stop-color:var(--sky13)}
+html:not([data-theme=dark]) .lp2-halo{stroke:var(--sky13);opacity:.18}
+html:not([data-theme=dark]) .lp2-spark{fill:#fff;filter:drop-shadow(0 0 6px var(--sky13)) drop-shadow(0 0 14px var(--sky13))}
+html:not([data-theme=dark]) .lp2-dot circle{fill:var(--cdac);stroke:#F7F9FC}html:not([data-theme=dark]) .lp2-dot:nth-of-type(odd) circle{fill:var(--sky13)}
+html:not([data-theme=dark]) .lp2-dot text{fill:var(--ink);stroke:#F7F9FC}
+html:not([data-theme=dark]) .lp2-h .w1{color:var(--ink)}
+html:not([data-theme=dark]) .lp2-h .w2{background:linear-gradient(90deg,var(--cdac),var(--sky13) 45%,var(--cdac) 60%,var(--cdac));background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+html:not([data-theme=dark]) .lp-auth .form::before{background:#9CC3F5;opacity:.35}
+html:not([data-theme=dark]) .lp-auth .box{background:#fff;border:0;box-shadow:var(--sh13b),0 1px 2px rgb(15 27 51/.05);backdrop-filter:none;-webkit-backdrop-filter:none}
+html:not([data-theme=dark]) .lp-auth .box .mark{border-radius:50%;background:var(--cdac);color:#fff;box-shadow:0 0 0 6px rgb(46 155 219/.16),0 10px 24px rgb(26 79 160/.35)}
+html:not([data-theme=dark]) .lp-auth .box h2{color:var(--ink);font-family:"Plus Jakarta Sans",Inter,sans-serif}
+html:not([data-theme=dark]) .lp-auth .box .sub,html:not([data-theme=dark]) .lp-auth .box .hint{color:var(--muted)}
+html:not([data-theme=dark]) .lp-auth .box label{color:var(--ink2)}
+html:not([data-theme=dark]) .lp-auth .box .inp{background:#F7F9FC;border:1px solid var(--line);color:var(--ink)}
+html:not([data-theme=dark]) .lp-auth .box .inp::placeholder{color:#94A3B8}
+html:not([data-theme=dark]) .lp-auth .box .inp:focus{border-color:var(--cdac);background:#fff;box-shadow:0 0 0 4px rgb(26 79 160/.15)}
+html:not([data-theme=dark]) .lp-auth .box .inp:-webkit-autofill{-webkit-text-fill-color:var(--ink);-webkit-box-shadow:0 0 0 40px #F7F9FC inset;caret-color:var(--ink)}
+html:not([data-theme=dark]) .lp-auth .box .btn.pri{background:var(--cdac);color:#fff;box-shadow:0 8px 22px rgb(26 79 160/.3)}
+html:not([data-theme=dark]) .lp-auth .box .btn.pri:hover{background:#154187;box-shadow:0 12px 28px rgb(26 79 160/.38)}
+html:not([data-theme=dark]) .lp-auth .box .alt{color:var(--muted);border-top-color:var(--line)}
+html:not([data-theme=dark]) .lp-auth .box a{color:var(--cdac)}
+html:not([data-theme=dark]) .lp-auth .box .msg.err{background:#FEF2F2;border-color:#FECACA;color:#991B1B}
+html:not([data-theme=dark]) .lp-auth .box .msg.ok{background:#F0FDF4;border-color:#BBF7D0;color:#166534}
+/* after a successful sign-in the page closes into a circle */
+.auth.lp-auth.v13-out{clip-path:circle(0% at 30% 42%);opacity:.4;transition:clip-path .7s var(--ease13),opacity .7s}
+.auth.lp-auth.v13-out .lp2-svg{transform:scale(1.08);opacity:0;transition:transform .5s var(--ease13),opacity .5s}
+.auth.lp-auth{clip-path:circle(150% at 30% 42%)}
+
+/* =================== new pieces (all themes) =================== */
+.v13-sec+.v13-card,#v13circle,#v13orbit,#v13burn{margin-bottom:18px}
+.v13-sec{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 12px}
+.v13-sec h2{font-size:18px;margin:0;letter-spacing:-.01em}
+.v13-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--p50);color:var(--p7)}
+.v13-card{background:var(--surface,#fff);border-radius:16px;box-shadow:var(--sh13,0 4px 16px rgb(0 0 0/.08));padding:18px;position:relative;overflow:hidden}
+html[data-theme=dark] .v13-card{border:1px solid var(--line)}
+.v13-muted{color:var(--muted)}
+
+/* one circle on Home */
+.v13-circ{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:22px;align-items:center}
+.v13-circ svg{width:100%;max-width:300px;display:block;margin:0 auto}
+.v13-wave{transform-origin:150px 150px;animation:v13wave 4.5s var(--ease13) infinite;animation-delay:calc(var(--i)*1.5s)}
+@keyframes v13wave{from{transform:scale(.28);opacity:.55}to{transform:scale(1.05);opacity:0}}
+.v13-oav{animation:v13pop .55s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i)*70ms + .15s)}
+@keyframes v13pop{from{transform:scale(0);opacity:0}}
+.v13-rings{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.v13-rings li{display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:14px;background:var(--bg)}
+.v13-rings li b{font:800 22px "Plus Jakarta Sans",Inter,sans-serif;min-width:54px}
+.v13-rings li span{color:var(--muted);font-size:14px}
+.v13-rings i{width:14px;height:14px;border-radius:50%;flex:none;border:3px solid var(--c)}
+@media(max-width:700px){.v13-circ{grid-template-columns:minmax(0,1fr)}}
+
+/* team orbit + load on People */
+.v13-duo{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:18px;align-items:center}
+.v13-orbit{width:100%;max-width:320px;display:block;margin:0 auto}
+.v13-oring{transform-origin:160px 160px;animation:v13orb 60s linear infinite}
+@keyframes v13orb{to{transform:rotate(360deg)}}
+.v13-oring .v13-up{transform-box:fill-box;transform-origin:center;animation:v13orb 60s linear infinite reverse}
+.v13-lgnd{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:2px 0 8px}
+.v13-lgnd i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.v13-lrow{display:grid;grid-template-columns:minmax(70px,120px) minmax(0,1fr) 64px;gap:12px;align-items:center;padding:7px 0;cursor:pointer;border-radius:10px}
+.v13-lrow:hover .v13-ln{color:var(--p)}
+.v13-ln{font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v13-trk{position:relative;display:flex;height:12px;border-radius:8px;background:var(--p50);overflow:visible}
+.v13-trk i{height:100%;transform-origin:left;animation:v13grow .8s var(--ease13) both;animation-delay:calc(var(--i)*60ms)}
+.v13-trk i:first-child{border-radius:8px 0 0 8px}.v13-trk i:last-of-type{border-radius:0 8px 8px 0}
+.v13-cap{position:absolute;top:-4px;bottom:-4px;width:2px;border-radius:2px;background:var(--ink);opacity:.55}
+@keyframes v13grow{from{transform:scaleX(0)}}
+.v13-lv{font-size:12.5px;text-align:right}.v13-lv b{display:block;font-size:13.5px}
+.v13-lv .hi{color:var(--red,#DC2626)}.v13-lv .ok{color:#16A34A}
+@media(max-width:900px){.v13-duo{grid-template-columns:minmax(0,1fr)}}
+
+/* burndown */
+.v13-bdgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))}
+.v13-bd{width:100%;margin-top:6px}
+.v13-bd svg{display:block;width:100%;height:auto}
+.v13-bdA{stroke-dasharray:1;stroke-dashoffset:1;animation:v13draw 1.3s var(--ease13) .2s forwards}
+@keyframes v13draw{to{stroke-dashoffset:0}}
+.v13-bdh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.v13-bdh h3{margin:0;font-size:15.5px}
+.v13-bdh p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.v13-st{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.v13-st.good{background:color-mix(in srgb,#16A34A 13%,transparent);color:#15803D}
+.v13-st.warn{background:color-mix(in srgb,#F59E0B 16%,transparent);color:#B45309}
+.v13-st.bad{background:color-mix(in srgb,#DC2626 12%,transparent);color:#B91C1C}
+html[data-theme=dark] .v13-st.good{color:#4ADE80}html[data-theme=dark] .v13-st.warn{color:#FBBF24}html[data-theme=dark] .v13-st.bad{color:#F87171}
+
+/* impact toast */
+.toast.v13-imp{display:flex;align-items:center;gap:10px}
+.toast.v13-imp::before{content:"";width:16px;height:16px;border-radius:50%;border:3px solid #7DD3FC;flex:none;animation:v13ripple 1.2s var(--ease13) 2}
+@keyframes v13ripple{50%{box-shadow:0 0 0 6px rgb(125 211 252/.25)}}
+
+html.rm .v13-wave,html.rm .v13-oav,html.rm .v13-oring,html.rm .v13-oring .v13-up,html.rm .v13-trk i,html.rm .v13-bdA,html.rm .toast.v13-imp::before{animation:none!important}
+html.rm .v13-bdA{stroke-dashoffset:0}
+@media(prefers-reduced-motion:reduce){.v13-wave,.v13-oav,.v13-oring,.v13-oring .v13-up,.v13-trk i,.v13-bdA{animation:none!important}.v13-bdA{stroke-dashoffset:0}.auth.lp-auth.v13-out{transition:none}}
+
+html[data-theme=dark] #v13burn .v13-bd [stroke="var(--a600)"]{stroke:var(--a400)}
 </style>
 </head>
 <body>
-<script>try{var P=JSON.parse(localStorage.getItem("ekatra:palette")||'"cobalt"');document.documentElement.dataset.palette=(P==="saffron"?"cobalt":P);if(JSON.parse(localStorage.getItem("ekatra:motion")||'"on"')==="off")document.documentElement.classList.add("rm")}catch(e){document.documentElement.dataset.palette="cobalt"}</script>
+<script>try{var L=localStorage,g=function(k,d){var v=L.getItem("ekatra:"+k);return v==null?d:JSON.parse(v)};if(!g("skinV13",false)){L.setItem("ekatra:skinV13","true");L.setItem("ekatra:skinV4","true");L.setItem("ekatra:mode",'"light"');L.setItem("ekatra:palette",'"cdac"')}var P=g("palette","cdac");document.documentElement.dataset.palette=(P==="saffron"?"cdac":P);if(g("motion","on")==="off")document.documentElement.classList.add("rm")}catch(e){document.documentElement.dataset.palette="cdac"}</script>
 <div id="root"></div>
 <div id="modalRoot"></div>
 <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
@@ -2805,6 +3113,8 @@ function makeBackend(){
     async invite(memberId){return chk(await sb.rpc('hub_create_invite',{p_member:memberId}))},
     async adminCreate(users,password,reset){const{data,error}=await sb.functions.invoke('hub-admin-users',{body:{users,password,reset:!!reset}});if(error){let msg='Could not create logins.';try{const j=await error.context.json();if(j&&j.error)msg=j.error}catch{}throw new Error(msg)}if(!data||!data.ok)throw new Error((data&&data.error)||'Could not create logins.');return data.results},
     async passwordChanged(){chk(await sb.rpc('hub_password_changed'))},
+    async rpc(fn,args){return chk(await sb.rpc(fn,args||{}))},
+    async adminLog(limit){return chk(await sb.from('hub_activity').select('*').in('kind',['member','team','admin']).order('at',{ascending:false}).limit(limit||300))},
     presence(meta,cb){const ch=sb.channel('ekatra-presence',{config:{presence:{key:meta.id}}});ch.on('presence',{event:'sync'},()=>cb(ch.presenceState()));ch.subscribe(async s=>{if(s==='SUBSCRIBED')await ch.track(meta)});return{update:m=>ch.track(m)}},
     async uploadPhoto(memberId,blob){const path=`${memberId}/${Date.now()}.webp`;chk(await sb.storage.from('ekatra-avatars').upload(path,blob,{contentType:'image/webp',upsert:true,cacheControl:'31536000'}));return sb.storage.from('ekatra-avatars').getPublicUrl(path).data.publicUrl},
     live(cb,status){const ch=sb.channel('ekatra-live');for(const[k,t]of Object.entries(COLS))ch.on('postgres_changes',{event:'*',schema:'public',table:t},()=>cb(k));ch.subscribe(s=>status&&status(s))}
@@ -3103,7 +3413,7 @@ function render(){
  $('#pageTitle').textContent=pageTitle();
  renderBell();
  $('#offBar').innerHTML=S.online?'':`<div class="offline">Live updates paused — reconnecting. Changes you make are still saved.</div>`;
- const R={home:viewHome,tasks:viewTasks,calendar:viewCalendar,batches:viewBatches,initiatives:viewInitiatives,participation:viewParticipation,notices:viewNotices,leave:viewLeave,docs:viewDocs,reports:viewReports,insights:viewInsights,reminders:viewReminders,placements:viewPlacements,readiness:viewReadiness,checkin:viewCheckin,opps:viewOpps,teams:viewTeams,people:viewPeople,timeline:viewTimeline}[S.route]||viewHome;
+ const R={home:viewHome,tasks:viewTasks,calendar:viewCalendar,batches:viewBatches,initiatives:viewInitiatives,participation:viewParticipation,notices:viewNotices,leave:viewLeave,docs:viewDocs,reports:viewReports,insights:viewInsights,reminders:viewReminders,placements:viewPlacements,readiness:viewReadiness,checkin:viewCheckin,opps:viewOpps,teams:viewTeams,people:viewPeople,timeline:viewTimeline,admin:(typeof window.viewAdmin==='function'?window.viewAdmin:viewHome)}[S.route]||viewHome;
  const key=[S.route,S.ui.person,S.ui.batchOpen,S.ui.initOpen,S.ui.teamOpen,S.route==='people'?S.ui.ptab:'',S.route==='home'?S.ui.homeView:'',S.route==='insights'?S.ui.ins.weeks+S.ui.ins.team:''].join('|');const entering=key!==lastViewKey;lastViewKey=key;
  pendingCharts=[];v.dataset.route=S.route;v.innerHTML=R();
  if(entering){v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter');clearTimeout(enterT);enterT=setTimeout(()=>v.classList.remove('enter'),1100);countUp(v)}
@@ -4552,7 +4862,7 @@ function openPersonalise(){const cur=pref('theme','ekatra');
  <div class="banner" style="margin:0"><div class="grow small">Your username: <b>${esc(mm0.username||'—')}</b> — sign in with this or your email.</div></div>
  <div class="fld"><span class="lbl">Colour</span><div class="palpick" id="ps_pal">${PALETTES.map(([k,l,a,b])=>`<button type="button" class="${curPalette()===k?'on':''}" data-pal="${k}" title="${l}"><i style="background:linear-gradient(135deg,${a} 50%,${b} 50%)"></i>${l}</button>`).join('')}</div></div>
  <div class="fld"><span class="lbl">Animations</span><div class="palpick" id="ps_motion">${[['on','✨ On'],['off','Off']].map(([k,l])=>`<button type="button" class="${store.get('motion','on')===k?'on':''}" data-motion="${k}">${l}</button>`).join('')}</div></div>
- <div class="fld"><span class="lbl">Appearance</span><div class="toggle" id="ps_mode">${[['midnight','Ekatra dark'],['light','Light'],['dark','Dark'],['auto','Match my computer']].map(([k,l])=>`<button type="button" class="${md0===k?'on':''}" data-m="${k}">${l}</button>`).join('')}</div></div>
+ <div class="fld"><span class="lbl">Appearance</span><div class="toggle" id="ps_mode">${[['light','Ekatra light'],['midnight','Ekatra dark'],['dark','Dark'],['auto','Match my computer']].map(([k,l])=>`<button type="button" class="${md0===k?'on':''}" data-m="${k}">${l}</button>`).join('')}</div></div>
  <div class="fld"><span class="lbl">Accent colour</span><div class="swatches">${Object.entries(THEMES).map(([k,t])=>`<button class="sw ${k===cur?'on':''}" data-k="${k}" style="--g:${t.p}" aria-pressed="${k===cur}"><i></i><span>${esc(t.name)}</span></button>`).join('')}</div><span class="hint">Only you see your accent colour. It is saved on this device.</span></div>
  <div class="row2"><div class="fld"><label for="ps_n">What should Ekatra call you?</label><input class="inp" id="ps_n" maxlength="40" value="${esc(pref('callMe',''))}" placeholder="${esc(shortName(me().name))}"><span class="hint">Used in your greeting, e.g. "Vineeta", "Vineeta ma'am".</span></div>
  <div class="fld"><span class="lbl">On my home page</span><label style="display:flex;gap:8px;align-items:center;font-size:13.5px"><input type="checkbox" id="ps_q" ${pref('thought',false)?'checked':''}> Thought for the day</label><label style="display:flex;gap:8px;align-items:center;font-size:13.5px;margin-top:6px"><input type="checkbox" id="ps_f" ${pref('focusOn',true)?'checked':''}> "Today's focus" note</label></div></div>
@@ -6079,8 +6389,8 @@ Object.assign(ACT,{iFilt:()=>{S.ui.iFilt=!S.ui.iFilt;render()}});
 })();
 
 /* palettes: saffron (default), cobalt, graphite — saved per computer */
-const PALETTES=[['cobalt','Cobalt','#60a5fa','#1d4ed8'],['ocean','Ocean','#38bdf8','#0369a1'],['graphite','Graphite','#e4e4e7','#52525b']];
-function curPalette(){const p=store.get('palette','cobalt');return PALETTES.some(x=>x[0]===p)?p:'cobalt'}
+const PALETTES=[['cdac','C-DAC blue','#5C88CF','#1A4FA0'],['cobalt','Cobalt','#60a5fa','#1d4ed8'],['ocean','Ocean','#38bdf8','#0369a1'],['graphite','Graphite','#e4e4e7','#52525b']];
+function curPalette(){const p=store.get('palette','cdac');return PALETTES.some(x=>x[0]===p)?p:'cdac'}
 function setPalette(k){store.set('palette',k);document.documentElement.dataset.palette=k}
 document.documentElement.dataset.palette=curPalette();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pal]');if(!b)return;setPalette(b.dataset.pal);b.parentElement.querySelectorAll('[data-pal]').forEach(x=>x.classList.toggle('on',x===b))});
@@ -6358,7 +6668,7 @@ Object.assign(ACT,{calmMore:el=>{const sec=el.closest('.calm-more');const k=el.d
 })();
 
 /* ===== Dec 2026 · round 9: new shell (icon rail + page heroes + bento home) ===== */
-const EK_VER='v12 · 5 Dec';
+const EK_VER='v14 · 12 Dec';
 const ROUTE_META={tasks:'Everything your teams are working on, in one board.',calendar:'Events, sessions, deadlines and leave, by month.',reminders:'What is due this month and the next two, in date order.',checkin:'Each team’s week: done, slipping and coming next.',
  batches:'Every batch, its dates and how ready it is.',readiness:'How ready each batch is, team by team.',initiatives:'Products, launches, trainings and partnerships you are building.',placements:'Companies, drives and selections for every batch.',opps:'Conferences, paper calls and competitions worth going to.',
  participation:'Talks, workshops and events people have taken part in.',notices:'Announcements and reminders for everyone.',leave:'Who is away, and when.',insights:'Trends in work, participation and pace.',reports:'Monthly reports for HoD, ready to print.',docs:'Formats, SOPs and links in one place.',
@@ -7175,5 +7485,567 @@ if('serviceWorker' in navigator&&/^https:|^http:\/\/(localhost|127\.0\.0\.1)/.te
 /* ---- v12: run after each render ---- */
 (function(){const _r=render;render=function(){const out=_r.apply(this,arguments);try{if(S.loaded&&me()&&shellBuilt){EK12.qaMount&&EK12.qaMount();EK12.after&&EK12.after.forEach(f=>{try{f()}catch(e){console.error('v12 after',e)}})}}catch(e){console.error(e)}return out}})();
 
+</script>
+<script>
+/* =====================================================================
+   Dec 2026 · ADMIN CONSOLE (role "admin" only)
+   Overview · People & access · Setup codes · Teams · Roles · Audit log
+   Server side: supabase/2026-12-09_admin_console.sql (run once).
+   ===================================================================== */
+(function(){
+'use strict';
+const ADM={acc:null,codes:null,err:'',loading:false,at:0,log:null,logErr:'',logAt:0,logLoading:false};
+S.ui.adm={tab:'overview',q:'',role:'',st:'',team:'',sel:[],cf:'active',cq:'',lq:'',lk:''};
+const TABS=[['overview','Overview'],['people','People & access'],['codes','Setup codes'],['teams','Teams'],['roles','Roles & permissions'],['log','Audit log']];
+ICON.admin=sv('<path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/>');
+try{HUBS.admin=['admin'];HUB_LABEL.admin='Admin';ROUTE_META.admin='People, logins, setup codes, roles and teams — managed in one place.'}catch{}
+const RT=['admin','Admin console'];
+const syncRoute=()=>{const has=ROUTES.indexOf(RT)>=0;const ok=!!(S.loaded&&me()&&isAdmin());if(ok&&!has)ROUTES.push(RT);else if(!ok&&has)ROUTES.splice(ROUTES.indexOf(RT),1)};
+let wantAdmin=location.hash==='#admin';
+
+/* ---------- server data ---------- */
+const isSetupErr=e=>{const c=String(e&&e.code||''),m=String(e&&e.message||e||'');return c==='PGRST202'||c==='42883'||/Could not find the function|does not exist|schema cache|no rpc/i.test(m)};
+async function load(force){if(!isAdmin()||ADM.loading)return;if(!force&&ADM.at&&Date.now()-ADM.at<60000)return;
+ ADM.loading=true;
+ try{if(typeof BE.rpc!=='function')throw new Error('no rpc');const [acc,codes]=await Promise.all([BE.rpc('hub_admin_accounts'),BE.rpc('hub_admin_codes')]);
+  ADM.acc=new Map((acc||[]).map(r=>[r.member_id,r]));ADM.codes=codes||[];ADM.err=''}
+ catch(e){console.warn('admin load',e);ADM.err=isSetupErr(e)?'setup':errMsg(e)}
+ ADM.loading=false;ADM.at=Date.now();if(S.route==='admin')schedule()}
+async function loadLog(force){if(ADM.logLoading)return;if(!force&&ADM.logAt&&Date.now()-ADM.logAt<60000)return;ADM.logLoading=true;
+ try{if(typeof BE.adminLog!=='function')throw new Error('no log');ADM.log=await BE.adminLog(400);ADM.logErr=''}catch(e){ADM.log=null;ADM.logErr=errMsg(e)}
+ ADM.logLoading=false;ADM.logAt=Date.now();if(S.route==='admin')schedule()}
+const ready=()=>!ADM.err&&ADM.acc!==null;
+const accOf=id=>ADM.acc?ADM.acc.get(id)||null:null;
+const nowMs=()=>Date.now();
+const codesOf=id=>(ADM.codes||[]).filter(c=>c.member_id===id);
+const activeCode=id=>(ADM.codes||[]).find(c=>c.member_id===id&&!c.used&&+c.expires_at>nowMs())||null;
+const codeState=c=>c.used?'used':(+c.expires_at>nowMs()?'active':'expired');
+const tsOf=v=>{if(v==null||v==='')return 0;const n=typeof v==='number'?v:(/^\d+$/.test(String(v))?+v:Date.parse(v));return isNaN(n)?0:n};
+const fmtWhen=ms=>ms?new Date(ms).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'}):'—';
+const inDays=ms=>{const d=Math.ceil((ms-nowMs())/86400000);return d<=0?'today':d===1?'1 day':d+' days'};
+
+/* login status of one person */
+const ST={active:['Active','#16a34a'],never:['Never signed in','var(--a600)'],temp:['Temporary password','#d97706'],disabled:['Disabled','#dc2626'],code:['Code sent','var(--a500)'],expired:['Code expired','#b45309'],none:['Not set up','#94a3b8']};
+function statusKey(m){const a=accOf(m.id);
+ if(m.userId){if(a&&a.disabled)return 'disabled';if(m.mustChangePassword)return 'temp';if(a&&!a.last_sign_in_at)return 'never';return 'active'}
+ if(activeCode(m.id))return 'code';if(codesOf(m.id).some(c=>codeState(c)==='expired'))return 'expired';return 'none'}
+const stPill=k=>`<span class="adm-st" style="--c:${ST[k][1]}"><i></i>${ST[k][0]}</span>`;
+const roleLabel=r=>ROLES[r]||'Member';
+const others=()=>S.members.filter(m=>m.id!==myId());
+const admins=()=>S.members.filter(m=>m.role==='admin');
+const unameBase=n=>{const s=shortName(n).toLowerCase().replace(/[^a-z0-9]/g,'');return s||'user'};
+function makeUsername(name,taken){const base=unameBase(name);let u=base,i=2;while(taken.has(u))u=base+(i++);taken.add(u);return u}
+const takenNames=()=>new Set(S.members.map(m=>String(m.username||'').toLowerCase()).filter(Boolean));
+const appUrl=()=>location.origin+location.pathname;
+const codeMsg=(m,code,exp)=>`Hello ${shortName(m.name)},\n\nYour ${CONFIG.appName} login is ready.\n1. Open ${appUrl()}\n2. Click "Set your password with a setup code"\n3. Enter this code: ${code}\n4. ${m.userId?'Choose a new password.':'Enter your email and choose a password.'}${m.username?`\n\nAfterwards you can sign in with your username: ${m.username}`:''}\n\nThe code works once and expires on ${exp?new Date(+exp).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'in 7 days'}.`;
+async function copy(text,okMsg){try{await navigator.clipboard.writeText(text);toast(okMsg||'Copied')}catch{const t=document.createElement('textarea');t.value=text;document.body.append(t);t.select();try{document.execCommand('copy');toast(okMsg||'Copied')}catch{toast('Could not copy — select and press Ctrl+C','error')}t.remove()}}
+
+/* ---------- shell: nav, menus, route ---------- */
+{const _rn=renderNav;renderNav=function(){syncRoute();_rn.apply(this,arguments);if(!isAdmin())return;const nav=$('#nav');if(!nav||nav.querySelector('[data-route=admin]'))return;
+ const on=S.route==='admin';const n=attention().reduce((s,a)=>s+(a.warn?1:0),0);
+ nav.insertAdjacentHTML('beforeend',`<div class="grp-l">Admin</div><button class="${on?'on':''}" data-act="go" data-route="admin" ${on?'aria-current="page"':''}>${on?'<span class="nav-ind" aria-hidden="true"></span>':''}${ICON.admin}<span>Admin console</span>${n?`<span class="cnt adm-cnt">${n}</span>`:''}</button>`)}}
+{const _mm=meMenu;meMenu=function(el){_mm(el);if(!isAdmin()||!openMenu)return;const b=document.createElement('button');b.innerHTML=`${ICON.admin}<span><b style="font-weight:500">Admin console</b><small>People, logins, codes, roles</small></span>`;b.onclick=()=>{closeMenu();go('admin')};openMenu.prepend(b)}}
+{const _mo=moreMenu;moreMenu=function(el){_mo(el);if(!isAdmin()||!openMenu)return;const b=document.createElement('button');b.innerHTML=`${ICON.admin}<span><b style="font-weight:500">Admin console</b></span>`;b.onclick=()=>{closeMenu();go('admin')};openMenu.prepend(b)}}
+{const _r=render;render=function(){syncRoute();if(wantAdmin&&S.loaded&&me()){wantAdmin=false;if(isAdmin()&&S.route!=='admin'){S.route='admin';try{history.replaceState(null,'','#admin')}catch{}}}
+ if(S.route==='admin'&&S.loaded&&me()&&!isAdmin())S.route='home';return _r.apply(this,arguments)}}
+window.addEventListener('hashchange',()=>{if(location.hash==='#admin'&&S.loaded&&me()&&isAdmin()&&S.route!=='admin'){syncRoute();S.route='admin';render()}});
+
+/* ---------- attention items ---------- */
+function attention(){return cached('adm:att:'+(ADM.at||0),()=>{const out=[];const ms=S.members;
+ const noLogin=ms.filter(m=>!m.userId&&!activeCode(m.id));
+ if(noLogin.length)out.push({warn:true,ic:'🔑',t:`${noLogin.length} ${noLogin.length===1?'person has':'people have'} no login and no active setup code`,s:noLogin.slice(0,4).map(m=>shortName(m.name)).join(', ')+(noLogin.length>4?` +${noLogin.length-4}`:''),btn:'Create codes',act:'admBulkCodes',v:'nologin'});
+ const exp=ms.filter(m=>!m.userId&&!activeCode(m.id)&&codesOf(m.id).some(c=>codeState(c)==='expired'));
+ if(exp.length)out.push({warn:true,ic:'⌛',t:`${exp.length} setup code${exp.length===1?'':'s'} expired before being used`,s:exp.slice(0,4).map(m=>shortName(m.name)).join(', '),btn:'Renew',act:'admBulkCodes',v:'expired'});
+ const tmp=ms.filter(m=>m.userId&&m.mustChangePassword);
+ if(tmp.length)out.push({ic:'⏳',t:`${tmp.length} ${tmp.length===1?'person is':'people are'} still on a temporary password`,s:'They choose their own password at next sign-in.',btn:'Show',act:'admFilter',v:'temp'});
+ if(ADM.acc){const nev=ms.filter(m=>m.userId&&accOf(m.id)&&!accOf(m.id).last_sign_in_at);if(nev.length)out.push({ic:'👋',t:`${nev.length} login${nev.length===1?' has':'s have'} never been used`,s:nev.slice(0,4).map(m=>shortName(m.name)).join(', '),btn:'Show',act:'admFilter',v:'never'})}
+ const noU=ms.filter(m=>!m.username);
+ if(noU.length)out.push({warn:true,ic:'@',t:`${noU.length} ${noU.length===1?'person has':'people have'} no username`,s:'Without one they can only sign in with an email.',btn:'Create usernames',act:'admFixUsernames'});
+ const noTeam=ms.filter(m=>!(m.teamIds||[]).length);
+ if(noTeam.length)out.push({ic:'👥',t:`${noTeam.length} ${noTeam.length===1?'person is':'people are'} not in any team`,s:noTeam.slice(0,4).map(m=>shortName(m.name)).join(', '),btn:'Show',act:'admFilter',v:'_noteam'});
+ const noHead=S.teams.filter(t=>!t.leadId||!memberOf(t.leadId));
+ if(noHead.length)out.push({warn:true,ic:'★',t:`${noHead.length} team${noHead.length===1?' has':'s have'} no head`,s:noHead.map(t=>t.name).join(', '),btn:'Assign',act:'admTab',v:'teams'});
+ const adm=admins().filter(m=>m.userId);
+ if(adm.length<2)out.push({warn:true,ic:'🛡',t:adm.length?'Only one admin can sign in':'No admin can sign in',s:'Make a second person admin so you are never locked out.',btn:'Roles',act:'admTab',v:'roles'});
+ if(ADM.acc){const dis=ms.filter(m=>accOf(m.id)?.disabled);if(dis.length)out.push({ic:'⛔',t:`${dis.length} login${dis.length===1?' is':'s are'} disabled`,s:dis.map(m=>shortName(m.name)).join(', '),btn:'Show',act:'admFilter',v:'disabled'})}
+ return out})}
+
+/* =================== VIEW =================== */
+window.viewAdmin=function(){
+ if(!isAdmin())return `<div class="card pad empty"><b>Admins only</b>This page is for Ekatra admins.</div>`;
+ load();const f=S.ui.adm;const ms=S.members;
+ const withLogin=ms.filter(m=>m.userId).length;const act=ms.filter(m=>statusKey(m)==='active').length;
+ const pending=ms.filter(m=>!m.userId).length;const codes=(ADM.codes||[]).filter(c=>codeState(c)==='active').length;
+ const wk=ADM.acc?ms.filter(m=>tsOf(accOf(m.id)?.last_sign_in_at)>nowMs()-7*86400000).length:null;
+ let h=`<div class="grid kpis">${kpi('People',ms.length,'people','var(--a600)','','data-act="admTab" data-v="people"')}${kpi('Have a login',withLogin,'check','#16a34a','','data-act="admFilter" data-v="_login"')}${kpi('Not set up',pending,'alert',pending?'#d97706':'#94a3b8','','data-act="admFilter" data-v="_nologin"')}${kpi('Active codes',ADM.codes?codes:'—','key','var(--a500)','','data-act="admTab" data-v="codes"')}${kpi('Signed in · 7 days',wk==null?'—':wk,'clock','var(--a700)')}${kpi('Admins',admins().length,'lock','#7c3aed','','data-act="admTab" data-v="roles"')}</div>`;
+ h+=`<div class="adm-bar"><div class="tabs adm-tabs" role="tablist">${TABS.map(([k,l])=>`<button role="tab" aria-selected="${f.tab===k}" class="${f.tab===k?'on':''}" data-act="admTab" data-v="${k}">${l}${k==='people'?`<span class="n">${ms.length}</span>`:k==='codes'&&ADM.codes?`<span class="n">${codes}</span>`:k==='teams'?`<span class="n">${S.teams.length}</span>`:''}</button>`).join('')}</div>
+  <div class="adm-acts"><button class="btn sm ghost" data-act="admReload" title="Fetch the latest login details">${ADM.loading?'Refreshing…':'↻ Refresh'}</button></div></div>`;
+ if(ADM.err==='setup')h+=`<div class="banner adm-warn"><span style="font-size:20px">⚙️</span><div class="grow small" style="flex:1"><b>One step left on the server.</b> Run <code>supabase/2026-12-09_admin_console.sql</code> once in Supabase → SQL Editor to see login emails, last sign-in, setup codes, and to disable or remove logins. Everything else on this page already works.</div><button class="btn sm" data-act="admSqlHelp">How?</button></div>`;
+ else if(ADM.err)h+=`<div class="banner adm-warn"><div class="grow small" style="flex:1">Couldn't load login details: ${esc(ADM.err)}</div><button class="btn sm" data-act="admReload">Try again</button></div>`;
+ const T={overview:tOverview,people:tPeople,codes:tCodes,teams:tTeams,roles:tRoles,log:tLog}[f.tab]||tOverview;
+ return h+`<div class="adm-body">${T()}</div>`};
+
+/* ---------- Overview ---------- */
+function tOverview(){const ms=S.members;const t=today();
+ const keys=['active','never','temp','code','expired','none','disabled'];const cnt=Object.fromEntries(keys.map(k=>[k,0]));ms.forEach(m=>cnt[statusKey(m)]++);
+ const bar=`<div class="adm-stack" role="img" aria-label="Login status of ${ms.length} people">${keys.filter(k=>cnt[k]).map(k=>`<i style="--c:${ST[k][1]};flex:${cnt[k]}" title="${ST[k][0]}: ${cnt[k]}"></i>`).join('')}</div>
+ <div class="adm-legend">${keys.filter(k=>cnt[k]).map(k=>`<button class="adm-lg" data-act="admFilter" data-v="${k}"><i style="--c:${ST[k][1]}"></i>${ST[k][0]}<b>${cnt[k]}</b></button>`).join('')}</div>`;
+ const att=attention();
+ const recent=ADM.acc?[...ms].filter(m=>accOf(m.id)?.last_sign_in_at).sort((a,b)=>tsOf(accOf(b.id).last_sign_in_at)-tsOf(accOf(a.id).last_sign_in_at)).slice(0,8):[];
+ const online=ms.filter(m=>S.presence&&S.presence.has(m.id)||m.id===myId());
+ const open=S.tasks.filter(x=>x.status!=='done');const od=open.filter(x=>typeof isOverdue==='function'&&isOverdue(x));
+ const mStart=t.slice(0,8)+'01';const doneM=S.tasks.filter(x=>x.status==='done'&&x.doneAt&&ymd(new Date(+x.doneAt))>=mStart).length;
+ const activeB=S.batches.filter(b=>typeof batchStatus==='function'?batchStatus(b)==='Ongoing':b.status==='Ongoing').length;
+ const ev30=S.events.filter(e=>okDate(e.date)&&e.date>=t&&e.date<=addDays(t,30)&&e.type!=='Session').length;
+ const act7=S.activity.filter(a=>+a.at>nowMs()-7*86400000).length;
+ const plat=[['Teams',S.teams.length,'teams'],['Open tasks',open.length+(od.length?` <span class="od">· ${od.length} overdue</span>`:''),'tasks'],['Tasks done this month',doneM,'tasks'],['Ongoing batches',activeB+` <span class="muted">of ${S.batches.length}</span>`,'batches'],['Initiatives',S.inits.length,'initiatives'],['Events in next 30 days',ev30,'calendar'],['Placement companies',(S.placements||[]).length,'placements'],['Updates in last 7 days',act7,'timeline']];
+ return `<div class="adm-quick">
+  <button class="adm-q" data-act="admNew">${ICON.people}<span><b>Add person</b><small>With username and role</small></span></button>
+  <button class="adm-q" data-act="admBulkAdd">${ICON.upload}<span><b>Add many people</b><small>Paste from Excel</small></span></button>
+  <button class="adm-q" data-act="admBulkCodes" data-v="nologin">${ICON.key}<span><b>Create setup codes</b><small>For one or many people</small></span></button>
+  <button class="adm-q" data-act="admTempPw">${ICON.lock}<span><b>Temporary password</b><small>Create or reset logins</small></span></button>
+  <button class="adm-q" data-act="newTeam">${ICON.teams}<span><b>New team</b><small>And choose its head</small></span></button>
+ </div>
+ <div class="grid two">
+  <div class="card pad"><h3>Logins <span class="c">${ms.filter(m=>m.userId).length} of ${ms.length} people can sign in</span></h3>${bar}</div>
+  <div class="card pad"><h3>Needs attention <span class="c">${att.length||''}</span></h3>${att.length?`<div class="list">${att.map(a=>`<div class="li adm-att ${a.warn?'warn':''}"><span class="adm-ic">${a.ic}</span><div class="grow"><div class="t">${esc(a.t)}</div><div class="small muted adm-ell">${esc(a.s||'')}</div></div><button class="btn sm" data-act="${a.act}" data-v="${esc(a.v||'')}">${esc(a.btn)}</button></div>`).join('')}</div>`:`<div class="empty"><b>All in order</b>Everyone has a login, a username, a team, and every team has a head.</div>`}</div>
+ </div>
+ <div class="grid three" style="margin-top:16px">
+  <div class="card pad"><h3>Recently signed in</h3>${ADM.acc?(recent.length?`<div class="list">${recent.map(m=>`<div class="li click" data-act="admPerson" data-id="${esc(m.id)}">${avatar(m,'sm')}<div class="grow"><div class="t">${esc(m.name)}</div></div><span class="small muted">${ago(tsOf(accOf(m.id).last_sign_in_at))}</span></div>`).join('')}</div>`:'<div class="empty small">No sign-ins yet.</div>'):`<div class="empty small">${ADM.err?'Needs the admin SQL step.':'Loading…'}</div>`}</div>
+  <div class="card pad"><h3>Online now <span class="c">${online.length}</span></h3><div class="adm-online">${online.slice(0,24).map(m=>`<button class="adm-av" data-act="admPerson" data-id="${esc(m.id)}" title="${esc(m.name)}">${avatar(m)}</button>`).join('')}</div><div class="xs muted" style="margin-top:8px">People with Ekatra open right now.</div></div>
+  <div class="card pad"><h3>Platform at a glance</h3><table class="adm-kv">${plat.map(([l,v,r])=>`<tr data-act="go" data-route="${r}" class="click"><td>${l}</td><td>${v}</td></tr>`).join('')}</table></div>
+ </div>`}
+
+/* ---------- People & access ---------- */
+function peopleList(){const f=S.ui.adm;const q=f.q.trim().toLowerCase();
+ return S.members.filter(m=>{if(q&&![m.name,m.username,m.designation,m.email,accOf(m.id)?.login_email].some(v=>String(v||'').toLowerCase().includes(q)))return false;
+  if(f.role&&m.role!==f.role)return false;
+  if(f.team==='_none'){if((m.teamIds||[]).length)return false}else if(f.team&&!(m.teamIds||[]).includes(f.team))return false;
+  if(f.st){const k=statusKey(m);if(f.st==='_login'){if(!m.userId)return false}else if(f.st==='_nologin'){if(m.userId)return false}else if(k!==f.st)return false}
+  return true}).sort(byName)}
+function tPeople(){const f=S.ui.adm;const list=peopleList();const sel=new Set(f.sel.filter(id=>memberOf(id)));f.sel=[...sel];
+ const allOn=list.length&&list.every(m=>sel.has(m.id));
+ const stOpts=[['','All statuses'],['_login','Has a login'],['_nologin','No login yet'],...Object.entries(ST).map(([k,[l]])=>[k,l])];
+ let h=`<div class="toolbar adm-tools"><input class="inp" id="admQ" data-adminput="q" placeholder="Search name, username, email" value="${esc(f.q)}" style="width:240px" aria-label="Search people">
+  <select class="inp" data-admchange="role" aria-label="Role"><option value="">All roles</option>${Object.entries(ROLES).map(([k,l])=>`<option value="${k}" ${f.role===k?'selected':''}>${l}</option>`).join('')}</select>
+  <select class="inp" data-admchange="st" aria-label="Login status">${stOpts.map(([k,l])=>`<option value="${k}" ${f.st===k?'selected':''}>${l}</option>`).join('')}</select>
+  <select class="inp" data-admchange="team" aria-label="Team"><option value="">All teams</option>${S.teams.map(t=>`<option value="${esc(t.id)}" ${f.team===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}<option value="_none" ${f.team==='_none'?'selected':''}>No team</option></select>
+  ${f.q||f.role||f.st||f.team?'<button class="btn sm ghost" data-act="admClearF">Clear filters</button>':''}
+  <span style="flex:1"></span><button class="btn" data-act="admExport">Export CSV</button><button class="btn" data-act="admBulkAdd">Add many</button><button class="btn pri" data-act="admNew">+ Add person</button></div>`;
+ if(sel.size)h+=`<div class="adm-bulk"><b>${sel.size} selected</b><span class="sp"></span>
+  <button class="btn sm" data-act="admBulkCodes" data-v="sel">${ICON.key} Setup codes</button><button class="btn sm" data-act="admTempPw" data-v="sel">Temporary password</button>
+  <button class="btn sm" data-act="admBulkMenu" data-v="role">Change role ▾</button><button class="btn sm" data-act="admBulkMenu" data-v="add">Add to team ▾</button><button class="btn sm" data-act="admBulkMenu" data-v="rm">Remove from team ▾</button>
+  ${ready()?'<button class="btn sm" data-act="admBulkDisable" data-v="1">Disable logins</button><button class="btn sm" data-act="admBulkDisable" data-v="0">Enable</button>':''}
+  <button class="btn sm ghost" data-act="admSelNone">✕ Clear</button></div>`;
+ if(!list.length)return h+`<div class="card pad empty"><b>No one matches</b>Try clearing the filters.</div>`;
+ h+=`<div class="card adm-tbl-wrap"><table class="table adm-tbl"><thead><tr><th class="cb"><input type="checkbox" data-admchange="selall" ${allOn?'checked':''} aria-label="Select all shown"></th><th>Person</th><th>Username</th><th>Role</th><th class="hm">Teams</th><th>Login</th><th class="hm">Last sign-in</th><th></th></tr></thead><tbody>`;
+ h+=list.map(m=>{const k=statusKey(m);const a=accOf(m.id);const c=activeCode(m.id);const self=m.id===myId();
+  const sub=m.userId?(a?esc(a.login_email||''):''):(c?`Code ${esc(c.code)} · ${inDays(+c.expires_at)} left`:'');
+  return `<tr class="${sel.has(m.id)?'sel':''}"><td class="cb"><input type="checkbox" data-admchange="sel" value="${esc(m.id)}" ${sel.has(m.id)?'checked':''} aria-label="Select ${esc(m.name)}"></td>
+  <td><button class="adm-who" data-act="admPerson" data-id="${esc(m.id)}">${avatar(m,'sm')}<span><b>${esc(m.name)}${self?' <span class="you">You</span>':''}</b><small>${esc(m.designation||'')}</small></span></button></td>
+  <td>${m.username?`<code class="uname">${esc(m.username)}</code>`:'<span class="od small">none</span>'}</td>
+  <td><select class="inp adm-role" data-admchange="role1" data-id="${esc(m.id)}" ${self?'disabled title="You cannot change your own role"':''} aria-label="Role of ${esc(m.name)}">${Object.entries(ROLES).map(([r,l])=>`<option value="${r}" ${m.role===r?'selected':''}>${l}</option>`).join('')}</select></td>
+  <td class="hm"><div class="adm-tags">${(m.teamIds||[]).map(teamTag).join('')||'<span class="muted small">—</span>'}</div></td>
+  <td>${stPill(k)}${sub?`<div class="xs muted adm-ell" style="max-width:220px">${sub}</div>`:''}</td>
+  <td class="hm small muted">${a&&a.last_sign_in_at?`<span title="${esc(fmtWhen(tsOf(a.last_sign_in_at)))}">${ago(tsOf(a.last_sign_in_at))}</span>`:'—'}</td>
+  <td class="r"><button class="btn sm ghost adm-more" data-act="admRowMenu" data-id="${esc(m.id)}" aria-label="Actions for ${esc(m.name)}">${ICON.more}</button></td></tr>`}).join('');
+ return h+`</tbody></table></div><div class="xs muted" style="margin-top:8px">${list.length} of ${S.members.length} people shown.</div>`}
+
+/* ---------- Setup codes ---------- */
+function codeRows(){const f=S.ui.adm;const q=f.cq.trim().toLowerCase();
+ return (ADM.codes||[]).map(c=>({c,m:memberOf(c.member_id),st:codeState(c)})).filter(r=>r.m&&(f.cf==='all'||r.st===f.cf)&&(!q||r.m.name.toLowerCase().includes(q)||String(r.c.code).toLowerCase().includes(q))).sort((a,b)=>(+b.c.created_at||0)-(+a.c.created_at||0))}
+function tCodes(){const f=S.ui.adm;
+ if(ADM.err==='setup'||!ADM.codes)return `<div class="card pad"><h3>Setup codes</h3><div class="small muted" style="margin-bottom:12px">${ADM.err==='setup'?'The list of codes appears after the admin SQL step. You can still create codes for anyone:':'Loading…'}</div><button class="btn pri" data-act="admBulkCodes" data-v="nologin">Create setup codes</button></div>`;
+ const all=ADM.codes.filter(c=>memberOf(c.member_id));const n=k=>all.filter(c=>codeState(c)===k).length;const rows=codeRows();
+ let h=`<div class="toolbar adm-tools"><div class="toggle">${[['active','Active'],['expired','Expired'],['used','Used'],['all','All']].map(([k,l])=>`<button class="${f.cf===k?'on':''}" data-act="admCf" data-v="${k}">${l} <span class="adm-n">${k==='all'?all.length:n(k)}</span></button>`).join('')}</div>
+  <input class="inp" id="admCQ" data-adminput="cq" placeholder="Search person or code" value="${esc(f.cq)}" style="width:200px" aria-label="Search codes"><span style="flex:1"></span>
+  ${rows.some(r=>r.st==='active')?'<button class="btn" data-act="admCopyAll">Copy all messages</button><button class="btn" data-act="admCodesCsv">Download</button>':''}<button class="btn pri" data-act="admBulkCodes" data-v="nologin">+ Create codes</button></div>
+  <div class="small muted" style="margin:-6px 0 12px">A code lets a new person set their email and password, or lets someone who forgot their password choose a new one. It works once; creating a new code cancels the older one.</div>`;
+ if(!rows.length)return h+`<div class="card pad empty"><b>No ${f.cf==='all'?'':f.cf+' '}codes</b>${f.cf==='active'?'Create codes for people who still need to sign in.':''}</div>`;
+ h+=`<div class="card adm-tbl-wrap"><table class="table adm-tbl"><thead><tr><th>Person</th><th>Code</th><th class="hm">Purpose</th><th class="hm">Created</th><th>Expires</th><th>Status</th><th></th></tr></thead><tbody>${rows.map(({c,m,st})=>`<tr>
+  <td><button class="adm-who" data-act="admPerson" data-id="${esc(m.id)}">${avatar(m,'sm')}<span><b>${esc(m.name)}</b><small>${esc(m.username||'')}</small></span></button></td>
+  <td><code class="adm-code ${st!=='active'?'off':''}">${esc(c.code)}</code>${st==='active'?` <button class="btn sm ghost" data-act="admCopyCode" data-v="${esc(c.code)}" title="Copy code">⧉</button>`:''}</td>
+  <td class="hm small">${m.userId?'Password reset':'First sign-in'}</td><td class="hm small muted">${fmtWhen(+c.created_at)}</td>
+  <td class="small ${st==='expired'?'od':''}">${st==='active'?'in '+inDays(+c.expires_at):new Date(+c.expires_at).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</td>
+  <td>${st==='active'?stPill('code').replace('Code sent','Active'):st==='used'?'<span class="adm-st" style="--c:#16a34a"><i></i>Used</span>':'<span class="adm-st" style="--c:#b45309"><i></i>Expired</span>'}</td>
+  <td class="r adm-nowrap">${st==='active'?`<button class="btn sm" data-act="admMsg" data-id="${esc(m.id)}">Copy message</button><button class="btn sm ghost" data-act="admRevoke" data-id="${esc(m.id)}">Cancel</button>`:`<button class="btn sm" data-act="admRenew" data-id="${esc(m.id)}">New code</button>`}</td></tr>`).join('')}</tbody></table></div>`;
+ return h}
+
+/* ---------- Teams ---------- */
+function tTeams(){const teams=[...S.teams].sort((a,b)=>(+a.order||0)-(+b.order||0)||a.name.localeCompare(b.name));const noTeam=S.members.filter(m=>!(m.teamIds||[]).length).sort(byName);
+ let h=`<div class="toolbar adm-tools"><div class="small muted">${teams.length} teams · ${S.members.length-noTeam.length} people in at least one team</div><span style="flex:1"></span><button class="btn pri" data-act="newTeam">+ New team</button></div>`;
+ h+=`<div class="card adm-tbl-wrap"><table class="table adm-tbl"><thead><tr><th>Team</th><th>Head</th><th class="n">People</th><th class="n hm">Open tasks</th><th class="hm">Members</th><th></th></tr></thead><tbody>${teams.map(t=>{const ms=teamMembers(t.id);const open=S.tasks.filter(x=>x.teamId===t.id&&x.status!=='done').length;return `<tr>
+  <td><div class="adm-team"><i style="--c:${col(t.color)}"></i><span><b>${esc(t.name)}</b><small>${esc(t.description||'')}</small></span></div></td>
+  <td><select class="inp adm-role" data-admchange="lead" data-id="${esc(t.id)}" aria-label="Head of ${esc(t.name)}"><option value="">— No head —</option>${[...S.members].sort(byName).map(m=>`<option value="${esc(m.id)}" ${t.leadId===m.id?'selected':''}>${esc(m.name)}</option>`).join('')}</select>${t.leadId&&!memberOf(t.leadId)?'<div class="xs od">Head was removed</div>':''}</td>
+  <td class="n">${ms.length}</td><td class="n hm">${open}</td><td class="hm">${avatars(ms.map(m=>m.id),6,'sm')}</td>
+  <td class="r adm-nowrap"><button class="btn sm" data-act="addToTeam" data-id="${esc(t.id)}">+ People</button><button class="btn sm ghost" data-act="editTeam" data-id="${esc(t.id)}">Edit</button><button class="btn sm ghost adm-dan" data-act="delTeam" data-id="${esc(t.id)}" title="Remove team">✕</button></td></tr>`}).join('')}</tbody></table></div>`;
+ if(noTeam.length)h+=`<div class="sec-title">Not in a team · ${noTeam.length}</div><div class="card pad"><div class="list">${noTeam.map(m=>`<div class="li">${avatar(m,'sm')}<div class="grow"><div class="t">${esc(m.name)}</div><div class="small muted">${esc(m.designation||roleLabel(m.role))}</div></div><select class="inp" data-admchange="jointeam" data-id="${esc(m.id)}" aria-label="Add ${esc(m.name)} to a team"><option value="">Add to team…</option>${S.teams.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')}</select></div>`).join('')}</div></div>`;
+ return h}
+
+/* ---------- Roles & permissions ---------- */
+const PERMS=[['See every item, including Confidential','y','team','team'],['Add / remove people, change roles','y','',''],['Create setup codes, reset passwords, disable logins','y','',''],['Create and edit teams, choose team heads','y','',''],['Add / remove people in a team','y','own','' ],['Assign tasks and post notices','y','own',''],['Create batches and checklists','y','own',''],['Rate and review work','y','own',''],['Update own tasks, offer help, log participation, apply leave','y','y','y'],['Decide who owns calendar event types','y','','']];
+function tRoles(){const by=r=>S.members.filter(m=>m.role===r).sort(byName);const hod=S.members.filter(m=>(m.teamIds||[]).includes('hod'));
+ const card=(r,desc,c)=>{const l=by(r);return `<div class="card pad adm-rc" style="--c:${c}"><div class="adm-rh"><span class="adm-rdot"></span><b>${ROLES[r]}</b><span class="pill">${l.length}</span></div><div class="small muted" style="margin:6px 0 12px">${desc}</div><div class="adm-chipset">${l.map(m=>`<button class="adm-pchip" data-act="admPerson" data-id="${esc(m.id)}">${avatar(m,'sm')}${esc(shortName(m.name))}</button>`).join('')||'<span class="small muted">Nobody</span>'}</div></div>`};
+ const cell=v=>v==='y'?'<span class="adm-yes">✓</span>':v==='own'?'<span class="adm-own">Own team</span>':v==='team'?'<span class="adm-own">Team items</span>':'<span class="muted">—</span>';
+ return `<div class="grid three">${card('admin','Manage people, logins, roles and teams. See everything, including Confidential.','#7c3aed')}${card('lead','Run their own team: assign tasks, post notices, create batches, add or remove team members.','var(--a600)')}${card('member','Update their own tasks, offer help, log participation and apply for leave.','#64748b')}</div>
+ ${hod.length?`<div class="banner" style="margin-top:16px"><span>🏛</span><div class="small" style="flex:1">Members of the <b>HoD</b> team (${hod.map(m=>esc(shortName(m.name))).join(', ')}) get the centre-wide view and can review any work, whatever their role.</div></div>`:''}
+ <div class="card adm-tbl-wrap" style="margin-top:16px"><table class="table adm-tbl adm-perm"><thead><tr><th>What they can do</th><th>Admin</th><th>Team head</th><th>Member</th></tr></thead><tbody>${PERMS.map(([l,a,b,c])=>`<tr><td>${l}</td><td>${cell(a)}</td><td>${cell(b)}</td><td>${cell(c)}</td></tr>`).join('')}</tbody></table></div>
+ <div class="xs muted" style="margin-top:8px">These rules are enforced by the database, not only hidden on screen. Change someone's role on the People & access tab or from their row menu.</div>
+ <div class="grid halves" style="margin-top:16px"><div class="card pad"><h3>Calendar owners</h3><div class="small muted" style="margin-bottom:10px">Event types that only their owners can add or edit (for example, Emerging Tech Seminar).</div><button class="btn" data-act="evOwners">Manage calendar owners</button></div>
+ <div class="card pad"><h3>Preview other views</h3><div class="small muted" style="margin-bottom:10px">See Ekatra the way a member, coordinator or HoD sees it. Use “Viewing as” on Home.</div><button class="btn" data-act="go" data-route="home">Go to Home</button></div></div>`}
+
+/* ---------- Audit log ---------- */
+function tLog(){loadLog();const f=S.ui.adm;const src=ADM.log||S.activity.filter(a=>['member','team','admin'].includes(a.kind));const q=f.lq.trim().toLowerCase();
+ const rows=src.filter(a=>(!f.lk||a.kind===f.lk)&&(!q||String(a.text||'').toLowerCase().includes(q)||String(a.byName||'').toLowerCase().includes(q))).sort((a,b)=>+b.at-+a.at);
+ let h=`<div class="toolbar adm-tools"><input class="inp" id="admLQ" data-adminput="lq" placeholder="Search the log" value="${esc(f.lq)}" style="width:220px" aria-label="Search the log"><div class="toggle">${[['','All'],['member','People & logins'],['team','Teams']].map(([k,l])=>`<button class="${f.lk===k?'on':''}" data-act="admLk" data-v="${k}">${l}</button>`).join('')}</div><span style="flex:1"></span><button class="btn" data-act="admLogCsv">Download</button></div>
+ <div class="small muted" style="margin:-6px 0 12px">Who added or removed people, changed roles and teams, and created codes or logins. ${ADM.log?`Latest ${ADM.log.length} entries.`:ADM.logLoading?'Loading…':''}</div>`;
+ if(!rows.length)return h+`<div class="card pad empty"><b>Nothing logged yet</b></div>`;
+ let last='';h+=`<div class="card pad"><div class="adm-log">${rows.map(a=>{const d=ymd(new Date(+a.at));const head=d!==last?(last=d,`<div class="adm-ld">${fmtDay(d)}</div>`):'';const by=memberOf(a.by);return head+`<div class="adm-le">${by?avatar(by,'sm'):'<span class="av sm" style="--c:#94a3b8">?</span>'}<div class="grow"><b>${esc(a.byName||by?.name||'Someone')}</b> ${esc(a.text)}</div><span class="xs muted" title="${esc(fmtWhen(+a.at))}">${new Date(+a.at).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}</span></div>`}).join('')}</div></div>`;
+ return h}
+
+/* =================== PERSON PANEL =================== */
+function openPerson(id){const x=id?memberOf(id):null;if(id&&!x)return;const self=x&&x.id===myId();
+ const a=x?accOf(x.id):null;const k=x?statusKey(x):'none';const c=x?activeCode(x.id):null;
+ const uname=x?(x.username||''):'';
+ const login=!x?'':`<div class="adm-sec"><div class="adm-sh">Login & access</div>
+  <div class="adm-lrow">${stPill(k)}<span class="small muted">${x.userId?(a?`Login email: <b>${esc(a.login_email||'—')}</b>`:''):c?`Code <code class="adm-code">${esc(c.code)}</code> · expires in ${inDays(+c.expires_at)}`:'No login yet'}</span></div>
+  ${x.userId&&a?`<div class="adm-facts"><div><span>Login created</span><b>${fmtWhen(tsOf(a.created_at))}</b></div><div><span>Last sign-in</span><b>${a.last_sign_in_at?fmtWhen(tsOf(a.last_sign_in_at)):'Never'}</b></div><div><span>Username</span><b>${esc(x.username||'—')}</b></div></div>`:''}
+  <div class="adm-btns"><button class="btn sm" data-p="code">${ICON.key} ${x.userId?'Password reset code':'Setup code'}</button><button class="btn sm" data-p="temp">Set temporary password</button>
+  ${c?'<button class="btn sm ghost" data-p="revoke">Cancel code</button>':''}
+  ${x.userId&&!self&&ready()?(a&&a.disabled?'<button class="btn sm" data-p="enable">Enable login</button>':'<button class="btn sm" data-p="disable">Disable login</button>'):''}
+  ${x.userId&&!self&&ready()?'<button class="btn sm ghost adm-dan" data-p="unlink">Remove login</button>':''}</div>
+  <div id="ap_tmp" hidden class="adm-inline"><div class="row2"><div class="fld"><label for="ap_p1">Temporary password</label><input class="inp" id="ap_p1" type="password" autocomplete="new-password"></div><div class="fld"><label for="ap_p2">Confirm</label><input class="inp" id="ap_p2" type="password" autocomplete="new-password"></div></div>${x.userId?'':`<div class="fld" style="margin-top:8px"><label for="ap_le">Login email (optional)</label><input class="inp" id="ap_le" type="email" value="${esc(x.email||'')}" placeholder="Leave empty to use ${esc((x.username||'username')+'@ekatra.local')}"></div>`}<div class="small muted" style="margin:6px 0">They must choose their own password at the next sign-in. Tell them in person or by phone.</div><button class="btn sm pri" data-p="tempgo">${x.userId?'Reset password':'Create login'}</button> <span class="err" id="ap_te"></span></div></div>`;
+ const m=openModal({title:x?x.name:'Add person',drawer:true,body:`${x?`<div class="adm-ph">${avatar(x,'xl')}<div><div class="adm-pn">${esc(x.name)}${self?' <span class="you">You</span>':''}</div><div class="muted small">${esc(x.designation||'')}${x.designation?' · ':''}${roleLabel(x.role)}</div><div class="adm-tags" style="margin-top:6px">${(x.teamIds||[]).map(teamTag).join('')}</div></div></div>`:''}
+  <div class="adm-sec"><div class="adm-sh">Profile</div>
+  <div class="row2"><div class="fld"><label for="ap_name">Full name</label><input class="inp" id="ap_name" maxlength="80" value="${esc(x?.name||'')}"></div><div class="fld"><label for="ap_des">Designation</label><input class="inp" id="ap_des" maxlength="80" value="${esc(x?.designation||'')}" placeholder="e.g. Course Coordinator"></div></div>
+  <div class="row2" style="margin-top:10px"><div class="fld"><label for="ap_un">Username (sign-in name)</label><input class="inp" id="ap_un" maxlength="40" value="${esc(uname)}" placeholder="first name, small letters" autocapitalize="none" spellcheck="false"><span class="hint" id="ap_unh">Letters, numbers, dot, dash. Must be unique.</span></div><div class="fld"><label for="ap_em">Contact email</label><input class="inp" id="ap_em" type="email" maxlength="120" value="${esc(x?.email||'')}"></div></div>
+  <div class="row2" style="margin-top:10px"><div class="fld"><label for="ap_role">Role</label><select class="inp" id="ap_role" ${self?'disabled':''}>${Object.entries(ROLES).map(([r,l])=>`<option value="${r}" ${(x?.role||'member')===r?'selected':''}>${l}</option>`).join('')}</select>${self?'<span class="hint">You cannot change your own role.</span>':''}</div><div></div></div>
+  <div class="fld" style="margin-top:10px"><span class="lbl">Teams</span>${teamChecks('apteam',new Set(x?.teamIds||[]))}</div>
+  ${x?'':`<label class="adm-chk"><input type="checkbox" id="ap_code" checked> Create a setup code after adding</label>`}
+  <div class="err" id="ap_err"></div></div>${login}
+  ${x&&!self?`<div class="adm-sec adm-danger"><div class="adm-sh">Remove</div><div class="small muted" style="margin-bottom:8px">Removes the person from Ekatra: they lose access, leave every team and are unassigned from open tasks. Past participation stays.</div><button class="btn sm dan" data-p="remove">Remove ${esc(shortName(x.name))}</button></div>`:''}`,
+  foot:`${x?`<button class="btn" data-p="profile">Open profile</button>`:''}<span class="sp"></span><button class="btn" data-p="cancel">Cancel</button><button class="btn pri" data-p="save">${x?'Save changes':'Add person'}</button>`});
+ const r=m.el;const E=s=>r.querySelector(s);
+ if(!x){const nm=E('#ap_name'),un=E('#ap_un');let touched=false;un.addEventListener('input',()=>touched=true);nm.addEventListener('input',()=>{if(!touched)un.value=nm.value.trim()?makeUsername(nm.value,takenNames()):''})}
+ r.addEventListener('click',async ev=>{const b=ev.target.closest('[data-p]');if(!b)return;const p=b.dataset.p;
+  if(p==='cancel')return m.close();
+  if(p==='profile'){m.close();S.ui.person=x.id;S.ui.ptab='tasks';go('people',true);return}
+  if(p==='code'){m.close();await inviteFor(x.id);load(true);return}
+  if(p==='temp'){const t=E('#ap_tmp');t.hidden=!t.hidden;if(!t.hidden)E('#ap_p1').focus();return}
+  if(p==='tempgo'){const p1=E('#ap_p1').value,p2=E('#ap_p2').value,er=E('#ap_te');er.textContent='';if(p1.length<8)return er.textContent='At least 8 characters.';if(p1!==p2)return er.textContent='The passwords do not match.';
+   const em=x.userId?(x.email||''):(E('#ap_le')?.value.trim()||'');if(!x.userId&&!em&&!x.username)return er.textContent='Add a username or a login email first.';
+   b.disabled=true;try{const res=await BE.adminCreate([{memberId:x.id,email:em}],p1,true);const o=res[0]||{};if(o.ok){toast(o.message||'Done');log(`${x.userId?'reset the password of':'created a login for'} ${x.name} (temporary password)`,'member',{visibility:'leads'});await reload('members');load(true);m.close()}else er.textContent=o.message||'Could not do that.'}catch(e){er.textContent=e.message||errMsg(e)}b.disabled=false;return}
+  if(p==='revoke'){if(await revoke([x.id]))m.close();return}
+  if(p==='disable'||p==='enable'){if(await setDisabled([x.id],p==='disable'))m.close();return}
+  if(p==='unlink'){if(!await confirmBox(`Remove ${x.name}'s login?`,`Their sign-in (<b>${esc(a?.login_email||'')}</b>) is deleted. Their profile, tasks and history stay. To let them in again, create a new setup code.`,'Remove login'))return;
+   if(await run(()=>BE.rpc('hub_admin_remove_login',{p_member:x.id}),'Login removed','members')){log(`removed the login of ${x.name}`,'member',{visibility:'leads'});load(true);m.close()}return}
+  if(p==='remove'){if(await removePerson(x))m.close();return}
+  if(p==='save'){const er=E('#ap_err');er.textContent='';const name=E('#ap_name').value.trim();if(!name)return er.textContent='Enter a name.';
+   const un=E('#ap_un').value.trim().toLowerCase();if(un&&!/^[a-z0-9._-]{2,40}$/.test(un))return er.textContent='Username: 2–40 small letters, numbers, dot or dash.';
+   if(un&&S.members.some(o=>o.id!==x?.id&&String(o.username||'').toLowerCase()===un))return er.textContent=`The username “${un}” is taken.`;
+   const em=E('#ap_em').value.trim();if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return er.textContent='Check the email address.';
+   const role=self?x.role:E('#ap_role').value;const teamIds=checked(r,'apteam');
+   if(x&&x.role==='admin'&&role!=='admin'&&admins().length<2)return er.textContent='Ekatra needs at least one admin. Make someone else admin first.';
+   const body={name,designation:E('#ap_des').value.trim(),email:em,username:un||null,role,teamIds};
+   b.disabled=true;
+   if(x){const ok=await run(()=>BE.update('members',x.id,body),'Saved','members');if(ok){const ch=[];if(role!==x.role)ch.push(`role → ${roleLabel(role)}`);if(un!==(x.username||''))ch.push(`username → ${un||'none'}`);log(`updated ${name}${ch.length?' ('+ch.join(', ')+')':''}`,'member',{visibility:'leads'});m.close()}else b.disabled=false}
+   else{const id=uid();const ok=await run(()=>BE.add('members',{id,...body,createdAt:Date.now()}),`${name} added`,'members');if(ok){log(`added ${name} (${roleLabel(role)})`,'member',{visibility:'leads'});const wantCode=E('#ap_code')?.checked;m.close();if(wantCode)setTimeout(async()=>{await inviteFor(id);load(true)},200)}else b.disabled=false}}
+ })}
+
+async function removePerson(x){const open=S.tasks.filter(t=>(t.assigneeIds||[]).includes(x.id));
+ if(x.role==='admin'&&admins().length<2){toast('Ekatra needs at least one admin.','error');return false}
+ if(!await confirmBox(`Remove ${x.name}?`,`<b>${esc(x.name)}</b> will lose access, leave all teams and be unassigned from ${open.length} task${open.length!==1?'s':''}. Their past participation stays (shown without a name). This can't be undone.`,'Remove person'))return false;
+ const ok=await run(async()=>{if(x.userId&&ready()){try{await BE.rpc('hub_admin_remove_login',{p_member:x.id})}catch(e){console.warn(e)}}else if(ready()){try{await BE.rpc('hub_admin_revoke_codes',{p_members:[x.id]})}catch{}}
+  for(const t of open)await BE.update('tasks',t.id,{assigneeIds:(t.assigneeIds||[]).filter(i=>i!==x.id)});for(const t of S.teams.filter(t=>t.leadId===x.id))await BE.update('teams',t.id,{leadId:''});await BE.del('members',x.id)},'Person removed',['members','tasks','teams']);
+ if(ok){log(`removed ${x.name}`,'member',{visibility:'leads'});S.ui.adm.sel=S.ui.adm.sel.filter(i=>i!==x.id);load(true)}return ok}
+
+async function revoke(ids){if(!ready()){toast('Run the admin SQL step first.','error');return false}
+ const ok=await run(()=>BE.rpc('hub_admin_revoke_codes',{p_members:ids}),ids.length>1?`${ids.length} codes cancelled`:'Code cancelled');if(ok){log(`cancelled the setup code of ${ids.map(i=>memberOf(i)?.name).filter(Boolean).join(', ')}`,'member',{visibility:'leads'});await load(true)}return ok}
+async function setDisabled(ids,dis){if(!ready()){toast('Run the admin SQL step first.','error');return false}
+ const ms=ids.map(memberOf).filter(m=>m&&m.userId&&m.id!==myId());if(!ms.length){toast(dis?'None of them has a login to disable.':'Nothing to enable.','error');return false}
+ if(dis&&!await confirmBox(`Disable ${ms.length===1?ms[0].name+"'s login":ms.length+' logins'}?`,`${ms.length===1?'They':'They'} are signed out and cannot sign in until you enable the login again. Profiles, tasks and history stay.${ms.length>1?`<div class="small muted" style="margin-top:8px">${ms.map(m=>esc(m.name)).join(', ')}</div>`:''}`,'Disable'))return false;
+ let okN=0,fail=[];for(const m of ms){try{await BE.rpc('hub_admin_set_disabled',{p_member:m.id,p_disabled:dis});okN++}catch(e){fail.push(m.name+': '+errMsg(e))}}
+ if(okN){toast(`${okN} login${okN===1?'':'s'} ${dis?'disabled':'enabled'}`);log(`${dis?'disabled':'enabled'} the login of ${ms.map(m=>m.name).join(', ')}`,'member',{visibility:'leads'})}
+ if(fail.length)toast(fail[0],'error');await load(true);return okN>0}
+
+/* =================== BULK: setup codes =================== */
+function bulkCodes(pre){const ms=[...S.members].sort(byName);
+ const preset=pre==='sel'?new Set(S.ui.adm.sel):pre==='nologin'?new Set(ms.filter(m=>!m.userId&&!activeCode(m.id)).map(m=>m.id)):pre==='expired'?new Set(ms.filter(m=>!m.userId&&!activeCode(m.id)&&codesOf(m.id).some(c=>codeState(c)==='expired')).map(m=>m.id)):Array.isArray(pre)?new Set(pre):new Set();
+ const m=openModal({title:'Create setup codes',xwide:true,body:`<div class="adm-cg"><div>
+  <div class="adm-picks"><button class="chip" data-pk="nologin">No login yet · ${ms.filter(x=>!x.userId).length}</button><button class="chip" data-pk="all">Everyone · ${ms.length}</button>${S.teams.map(t=>`<button class="chip" data-pk="t:${esc(t.id)}" style="--c:${col(t.color)}"><i></i>${esc(t.name)}</button>`).join('')}<button class="chip" data-pk="none">Clear</button></div>
+  <input class="inp" id="bc_q" placeholder="Filter people" style="width:100%;margin:10px 0 8px" aria-label="Filter people">
+  <div class="adm-plist" id="bc_l">${ms.map(x=>{const c=activeCode(x.id);return `<label class="adm-pi" data-n="${esc((x.name+' '+(x.username||'')).toLowerCase())}"><input type="checkbox" name="bcsel" value="${esc(x.id)}" ${preset.has(x.id)?'checked':''}>${avatar(x,'sm')}<span class="grow"><b>${esc(x.name)}</b><small>${x.userId?'Has a login — code resets the password':'No login yet'}${c?` · has a code until ${new Date(+c.expires_at).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}`:''}</small></span></label>`}).join('')}</div></div>
+  <div class="adm-cside"><div class="fld"><label for="bc_d">Valid for</label><select class="inp" id="bc_d">${[1,3,7,14,30].map(d=>`<option value="${d}" ${d===7?'selected':''}>${d} day${d>1?'s':''}</option>`).join('')}</select></div>
+  <div class="adm-cnt-big"><b id="bc_n">0</b><span>people selected</span></div>
+  <div class="small muted">Each code works once. A new code replaces the person's older one. For people who already have a login, the code lets them choose a new password.</div>
+  <button class="btn pri" id="bc_go" style="width:100%;justify-content:center;margin-top:14px">Create codes</button><div class="err" id="bc_e" style="margin-top:6px"></div></div></div>
+  <div id="bc_res"></div>`});
+ const r=m.el;const E=s=>r.querySelector(s);const cbs=()=>[...r.querySelectorAll('input[name=bcsel]')];
+ const count=()=>{E('#bc_n').textContent=cbs().filter(c=>c.checked).length};count();
+ r.querySelector('#bc_l').addEventListener('change',count);
+ E('#bc_q').oninput=()=>{const q=E('#bc_q').value.trim().toLowerCase();r.querySelectorAll('.adm-pi').forEach(l=>l.hidden=!!q&&!l.dataset.n.includes(q))};
+ r.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{const k=b.dataset.pk;cbs().forEach(c=>{const x=memberOf(c.value);c.checked=k==='all'?true:k==='none'?false:k==='nologin'?!x.userId:k.startsWith('t:')?(c.checked||(x.teamIds||[]).includes(k.slice(2))):c.checked});count()});
+ E('#bc_go').onclick=async()=>{const ids=cbs().filter(c=>c.checked).map(c=>c.value);const er=E('#bc_e');er.textContent='';if(!ids.length)return er.textContent='Tick at least one person.';
+  const days=+E('#bc_d').value;const withLogin=ids.filter(i=>memberOf(i)?.userId).length;
+  if(withLogin&&!await confirmBox('Include people who already have a login?',`<b>${withLogin}</b> of them already have a login. Their current password keeps working until they use the new code.`,'Create codes',false))return;
+  E('#bc_go').disabled=true;E('#bc_go').textContent='Creating…';let res=[];
+  try{if(ready())res=await BE.rpc('hub_admin_new_codes',{p_members:ids,p_days:days});
+   else{for(const id of ids){const code=await BE.invite(id);res.push({member_id:id,code,expires_at:Date.now()+7*86400000})}if(days!==7)toast('Codes are valid for 7 days until the admin SQL step is run.')}}
+  catch(e){er.textContent=errMsg(e);E('#bc_go').disabled=false;E('#bc_go').textContent='Create codes';return}
+  log(`created ${res.length} setup code${res.length===1?'':'s'}`,'member',{visibility:'leads'});load(true);
+  showCodes(r,res);E('#bc_go').textContent='Done';}}
+function showCodes(r,res){const rows=res.map(x=>({m:memberOf(x.member_id),code:x.code,exp:+x.expires_at})).filter(x=>x.m).sort((a,b)=>a.m.name.localeCompare(b.m.name));
+ const box=r.querySelector('#bc_res');r.querySelector('.adm-cg').hidden=true;
+ box.innerHTML=`<div class="banner" style="margin:0 0 12px"><span>✅</span><div class="small" style="flex:1"><b>${rows.length} code${rows.length===1?'':'s'} ready.</b> Send each person their own message (WhatsApp or email). Codes are shown only to admins.</div><button class="btn sm" data-r="copy">Copy all messages</button><button class="btn sm" data-r="csv">Download CSV</button><button class="btn sm" data-r="xlsx">Download Excel</button></div>
+ <div class="card adm-tbl-wrap" style="box-shadow:none;max-height:420px;overflow:auto"><table class="table adm-tbl"><thead><tr><th>Name</th><th>Username</th><th>Code</th><th>Valid until</th><th></th></tr></thead><tbody>${rows.map((x,i)=>`<tr><td>${esc(x.m.name)}</td><td><code class="uname">${esc(x.m.username||'—')}</code></td><td><code class="adm-code">${esc(x.code)}</code></td><td class="small">${new Date(x.exp).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</td><td class="r"><button class="btn sm" data-r="one" data-i="${i}">Copy message</button></td></tr>`).join('')}</tbody></table></div>`;
+ const table=()=>[['Name','Username','Role','Account','Setup code','Valid until','Sign-in page'],...rows.map(x=>[x.m.name,x.m.username||'',roleLabel(x.m.role),x.m.userId?'Has account (code resets password)':'Not set up yet',x.code,new Date(x.exp).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}),appUrl()])];
+ const stamp=today();
+ box.onclick=async ev=>{const b=ev.target.closest('[data-r]');if(!b)return;const k=b.dataset.r;
+  if(k==='one'){const x=rows[+b.dataset.i];copy(codeMsg(x.m,x.code,x.exp),`Message for ${shortName(x.m.name)} copied`)}
+  if(k==='copy')copy(rows.map(x=>codeMsg(x.m,x.code,x.exp)).join('\n\n— — —\n\n'),`${rows.length} messages copied`);
+  if(k==='csv')saveCsv(`Ekatra-Setup-Codes-${stamp}.csv`,table());
+  if(k==='xlsx'){try{await loadXLSX();const ws=XLSX.utils.aoa_to_sheet(table());ws['!cols']=[{wch:28},{wch:14},{wch:12},{wch:34},{wch:18},{wch:14},{wch:40}];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Setup codes');XLSX.writeFile(wb,`Ekatra-Setup-Codes-${stamp}.xlsx`)}catch(e){toast('Could not build the Excel file — use CSV instead.','error')}}}}
+
+/* =================== BULK: temporary password =================== */
+function tempPw(pre){if(pre==='sel'){const ids=S.ui.adm.sel.filter(memberOf);if(!ids.length)return;const ms=ids.map(memberOf);
+  const m=openModal({title:`Temporary password for ${ms.length} ${ms.length===1?'person':'people'}`,body:`<div class="small muted" style="margin-bottom:10px">People without a login get one; people with a login get their password reset. Everyone must choose their own password at the next sign-in.</div>
+  <div class="adm-chipset" style="margin-bottom:12px">${ms.map(x=>`<span class="adm-pchip">${avatar(x,'sm')}${esc(shortName(x.name))}${!x.userId&&!x.email&&!x.username?' <span class="od">· needs username</span>':''}</span>`).join('')}</div>
+  <div class="row2"><div class="fld"><label for="tp1">Temporary password</label><input class="inp" id="tp1" type="password" autocomplete="new-password"></div><div class="fld"><label for="tp2">Confirm</label><input class="inp" id="tp2" type="password" autocomplete="new-password"></div></div><div class="err" id="tpe" style="margin-top:6px"></div><div id="tpr" style="margin-top:10px"></div>`,
+  foot:`<button class="btn" data-c>Close</button><button class="btn pri" data-s>Apply</button>`});
+  const E=s=>m.el.querySelector(s);E('[data-c]').onclick=m.close;
+  E('[data-s]').onclick=async()=>{const p1=E('#tp1').value,p2=E('#tp2').value;E('#tpe').textContent='';if(p1.length<8)return E('#tpe').textContent='At least 8 characters.';if(p1!==p2)return E('#tpe').textContent='The passwords do not match.';
+   if(ms.some(x=>x.id===myId())&&!await confirmBox('Include yourself?','You are in the list. Your password will change too and you will have to choose a new one.','Continue',false))return;
+   E('[data-s]').disabled=true;E('[data-s]').textContent='Working…';
+   try{const res=await BE.adminCreate(ms.map(x=>({memberId:x.id,email:x.email||''})),p1,true);const okN=res.filter(x=>x.ok).length;
+    E('#tpr').innerHTML=`<div class="small" style="margin-bottom:6px"><b>${okN}</b> done · ${res.length-okN} not done</div><div class="list">${res.map(x=>`<div class="li" style="padding:6px"><span>${x.ok?'✅':'⚠️'}</span><span class="grow">${esc(memberOf(x.memberId)?.name||x.memberId)}</span><span class="small ${x.ok?'muted':'od'}">${esc(x.message)}</span></div>`).join('')}</div>`;
+    log(`set a temporary password for ${okN} ${okN===1?'person':'people'}`,'member',{visibility:'leads'});await reload('members');load(true)}catch(e){E('#tpe').textContent=e.message||errMsg(e)}
+   E('[data-s]').disabled=false;E('[data-s]').textContent='Apply'}}
+ else loginStatus()}
+
+/* =================== BULK: add many people =================== */
+function bulkAdd(){const m=openModal({title:'Add many people',xwide:true,body:`<div class="small muted">Paste one person per line — straight from Excel or typed with commas: <b>Name, Designation, Email, Team</b>. Only the name is needed. Team names are matched to existing teams (several with “;”).</div>
+ <textarea class="inp" id="ba_t" rows="7" style="width:100%;margin:10px 0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px" placeholder="Priya Nair, Project Engineer, priya@cdac.in, Placement&#10;Rahul Shah	Technical Officer		AC"></textarea>
+ <div class="row3"><div class="fld"><label for="ba_r">Role for all</label><select class="inp" id="ba_r">${Object.entries(ROLES).map(([k,l])=>`<option value="${k}" ${k==='member'?'selected':''}>${l}</option>`).join('')}</select></div><div class="fld"><span class="lbl">&nbsp;</span><label class="adm-chk"><input type="checkbox" id="ba_c" checked> Create setup codes for them afterwards</label></div><div></div></div>
+ <div id="ba_p" style="margin-top:12px"></div><div class="err" id="ba_e"></div>`,foot:`<button class="btn" data-c>Cancel</button><button class="btn pri" data-s disabled>Add people</button>`});
+ const E=s=>m.el.querySelector(s);let rows=[];
+ const tByName=n=>{const k=n.trim().toLowerCase();return S.teams.find(t=>t.name.toLowerCase()===k||t.id.toLowerCase()===k)||S.teams.find(t=>k&&t.name.toLowerCase().startsWith(k))};
+ const parse=()=>{const taken=takenNames();const seen=new Set();
+  rows=E('#ba_t').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const c=(l.includes('\t')?l.split('\t'):l.split(',')).map(s=>s.trim());const name=c[0]||'';const em=c[2]||'';const tn=(c[3]||'').split(';').map(s=>s.trim()).filter(Boolean);
+   const teams=tn.map(tByName);const bad=[];if(!name)bad.push('no name');if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))bad.push('email?');tn.forEach((n,i)=>{if(!teams[i])bad.push(`team “${n}” not found`)});
+   const dup=S.members.some(x=>x.name.toLowerCase()===name.toLowerCase())||seen.has(name.toLowerCase());seen.add(name.toLowerCase());
+   return{name,designation:c[1]||'',email:em,teamIds:[...new Set(teams.filter(Boolean).map(t=>t.id))],username:name?makeUsername(name,taken):'',bad,dup}});
+  const okRows=rows.filter(x=>!x.bad.length);
+  E('#ba_p').innerHTML=rows.length?`<div class="small" style="margin-bottom:6px"><b>${okRows.length}</b> ready${rows.length-okRows.length?` · <span class="od">${rows.length-okRows.length} need fixing</span>`:''}${rows.some(x=>x.dup)?' · <span style="color:#b45309">some names already exist</span>':''}</div>
+   <div class="card adm-tbl-wrap" style="box-shadow:none;max-height:260px;overflow:auto"><table class="table adm-tbl"><thead><tr><th>Name</th><th>Username</th><th>Designation</th><th>Email</th><th>Teams</th><th></th></tr></thead><tbody>${rows.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td><code class="uname">${esc(x.username)}</code></td><td>${esc(x.designation)}</td><td class="small">${esc(x.email)}</td><td>${x.teamIds.map(teamTag).join(' ')}</td><td class="small">${x.bad.length?`<span class="od">${esc(x.bad.join(', '))}</span>`:x.dup?'<span style="color:#b45309">same name exists</span>':'✓'}</td></tr>`).join('')}</tbody></table></div>`:'';
+  E('[data-s]').disabled=!okRows.length;E('[data-s]').textContent=okRows.length?`Add ${okRows.length} ${okRows.length===1?'person':'people'}`:'Add people'};
+ E('#ba_t').addEventListener('input',debounce(parse,200));E('[data-c]').onclick=m.close;
+ E('[data-s]').onclick=async()=>{parse();const ok=rows.filter(x=>!x.bad.length);if(!ok.length)return;const role=E('#ba_r').value;const now=Date.now();
+  const recs=ok.map((x,i)=>({id:uid(),name:x.name,designation:x.designation,email:x.email,teamIds:x.teamIds,username:x.username,role,createdAt:now+i}));
+  E('[data-s]').disabled=true;E('[data-s]').textContent='Adding…';
+  const done=await run(()=>BE.addMany('members',recs),`${recs.length} ${recs.length===1?'person':'people'} added`,'members');
+  if(!done){E('[data-s]').disabled=false;E('[data-s]').textContent='Add people';return}
+  log(`added ${recs.length} people: ${recs.map(r=>r.name).join(', ')}`.slice(0,290),'member',{visibility:'leads'});
+  const want=E('#ba_c').checked;m.close();if(want)setTimeout(()=>bulkCodes(recs.map(r=>r.id)),200)}}
+
+/* =================== misc actions =================== */
+async function fixUsernames(){const need=S.members.filter(m=>!m.username);if(!need.length)return;const taken=takenNames();const plan=need.map(m=>({m,u:makeUsername(m.name,taken)}));
+ if(!await confirmBox(`Create ${plan.length} username${plan.length===1?'':'s'}?`,`<div class="list">${plan.map(p=>`<div class="li" style="padding:5px 0"><span class="grow">${esc(p.m.name)}</span><code class="uname">${esc(p.u)}</code></div>`).join('')}</div><div class="small muted" style="margin-top:8px">You can change any of them later from the person's panel.</div>`,'Create usernames',false))return;
+ if(await run(async()=>{for(const p of plan)await BE.update('members',p.m.id,{username:p.u})},'Usernames created','members'))log(`created usernames for ${plan.map(p=>p.m.name).join(', ')}`.slice(0,290),'member',{visibility:'leads'})}
+function exportPeople(){const list=peopleList();saveCsv(`Ekatra-People-${today()}.csv`,[['Name','Username','Designation','Role','Teams','Contact email','Login email','Login status','Last sign-in','Active code until'],...list.map(m=>{const a=accOf(m.id),c=activeCode(m.id);return[m.name,m.username||'',m.designation||'',roleLabel(m.role),(m.teamIds||[]).map(i=>teamOf(i)?.name).filter(Boolean).join('; '),m.email||'',a?.login_email||'',ST[statusKey(m)][0],a?.last_sign_in_at?fmtWhen(tsOf(a.last_sign_in_at)):'',c?new Date(+c.expires_at).toLocaleDateString('en-IN'):'']})])}
+async function setRole(id,role,sel){const x=memberOf(id);if(!x||x.role===role)return;
+ if(x.id===myId()){toast('You cannot change your own role.','error');render();return}
+ if(x.role==='admin'&&admins().length<2){toast('Ekatra needs at least one admin.','error');render();return}
+ if((role==='admin'||x.role==='admin')&&!await confirmBox(role==='admin'?`Make ${x.name} an admin?`:`Remove admin from ${x.name}?`,role==='admin'?`Admins can see everything (including Confidential), add or remove people, reset passwords and change roles.`:`${esc(x.name)} will become a ${roleLabel(role)} and lose access to the admin console.`,role==='admin'?'Make admin':'Change role',role!=='admin')){render();return}
+ if(await run(()=>BE.update('members',id,{role}),`${shortName(x.name)} is now ${roleLabel(role)}`,'members'))log(`changed the role of ${x.name} to ${roleLabel(role)}`,'member',{visibility:'leads'});else render()}
+async function setLeadOf(tid,mid){const t=teamOf(tid);if(!t)return;const mm=mid?memberOf(mid):null;
+ if(await run(async()=>{await BE.update('teams',tid,{leadId:mid||''});if(mm){const patch={};if(!(mm.teamIds||[]).includes(tid))patch.teamIds=[...(mm.teamIds||[]),tid];if(mm.role==='member')patch.role='lead';if(Object.keys(patch).length)await BE.update('members',mm.id,patch)}},mm?`${shortName(mm.name)} now heads ${t.name}`:`${t.name} has no head now`,['teams','members']))log(mm?`made ${mm.name} head of ${t.name}`:`removed the head of ${t.name}`,'team');else render()}
+function bulkMenu(el){const k=el.dataset.v;const ids=S.ui.adm.sel.filter(memberOf);if(!ids.length)return;
+ const items=k==='role'?Object.entries(ROLES).map(([r,l])=>`<button data-v="${r}"><span><b style="font-weight:500">${l}</b></span></button>`).join(''):S.teams.map(t=>`<button data-v="${esc(t.id)}"><i class="adm-dot" style="--c:${col(t.color)}"></i><span><b style="font-weight:500">${esc(t.name)}</b></span></button>`).join('');
+ popMenu(el,items,mn=>mn.querySelectorAll('[data-v]').forEach(b=>b.onclick=async()=>{closeMenu();const v=b.dataset.v;
+  if(k==='role'){const tgt=ids.filter(i=>i!==myId()&&memberOf(i).role!==v);if(!tgt.length)return toast('Nothing to change.');
+   const losingAdmins=tgt.filter(i=>memberOf(i).role==='admin').length;if(v!=='admin'&&admins().length-losingAdmins<1)return toast('Ekatra needs at least one admin.','error');
+   if(!await confirmBox(`Make ${tgt.length} ${tgt.length===1?'person':'people'} ${ROLES[v]}?`,`${tgt.map(i=>esc(memberOf(i).name)).join(', ')}${ids.includes(myId())?'<div class="small muted" style="margin-top:6px">Your own role is not changed.</div>':''}`,'Change role',v!=='admin'&&losingAdmins>0))return;
+   if(await run(async()=>{for(const i of tgt)await BE.update('members',i,{role:v})},'Roles changed','members'))log(`changed the role of ${tgt.map(i=>memberOf(i)?.name).join(', ')} to ${ROLES[v]}`.slice(0,290),'member',{visibility:'leads'})}
+  else{const t=teamOf(v);const tgt=ids.filter(i=>k==='add'?!(memberOf(i).teamIds||[]).includes(v):(memberOf(i).teamIds||[]).includes(v));if(!tgt.length)return toast('Nothing to change.');
+   if(await run(async()=>{for(const i of tgt){const mm=memberOf(i);await BE.update('members',i,{teamIds:k==='add'?[...new Set([...(mm.teamIds||[]),v])]:(mm.teamIds||[]).filter(x=>x!==v)});if(k==='rm'&&t.leadId===i)await BE.update('teams',v,{leadId:''})}},k==='add'?`Added to ${t.name}`:`Removed from ${t.name}`,['members','teams']))log(`${k==='add'?'added':'removed'} ${tgt.map(i=>memberOf(i)?.name).join(', ')} ${k==='add'?'to':'from'} ${t.name}`.slice(0,290),'team')}}))}
+function rowMenu(el){const x=memberOf(el.dataset.id);if(!x)return;const self=x.id===myId();const a=accOf(x.id);const c=activeCode(x.id);
+ const it=[['open','Open admin panel','Profile, login and access'],['profile','View profile','Tasks, work done, participation'],['code',x.userId?'Password reset code':'Setup code','Works once, valid 7 days'],['temp','Temporary password',x.userId?'Reset to one you choose':'Create a login now']];
+ if(c)it.push(['msg','Copy setup message',`Code ${c.code}`],['revoke','Cancel code','']);
+ if(x.userId&&!self&&ready())it.push(a&&a.disabled?['enable','Enable login','Let them sign in again']:['disable','Disable login','Sign out and block sign-in']);
+ if(!self)it.push(['remove','Remove person','Leaves all teams and tasks']);
+ popMenu(el,it.map(([k,l,s])=>`<button data-v="${k}" class="${k==='remove'?'adm-mdan':''}"><span><b style="font-weight:500">${l}</b>${s?`<small>${esc(s)}</small>`:''}</span></button>`).join(''),mn=>mn.querySelectorAll('[data-v]').forEach(b=>b.onclick=async()=>{closeMenu();const k=b.dataset.v;
+  if(k==='open'||k==='temp'){openPerson(x.id);if(k==='temp')setTimeout(()=>{const t=document.querySelector('.overlay.drawer [data-p=temp]');t&&t.click()},60)}
+  if(k==='profile'){S.ui.person=x.id;S.ui.ptab='tasks';go('people',true)}
+  if(k==='code'){await inviteFor(x.id);load(true)}
+  if(k==='msg')copy(codeMsg(x,c.code,c.expires_at),'Message copied');
+  if(k==='revoke')revoke([x.id]);if(k==='disable'||k==='enable')setDisabled([x.id],k==='disable');if(k==='remove')removePerson(x)}))}
+function sqlHelp(){const m=openModal({title:'Finish the admin set-up',body:`<ol class="adm-steps"><li>Open <a href="https://supabase.com/dashboard/project/${esc((CONFIG.supabaseUrl.match(/\/\/([a-z0-9]+)\./)||[])[1]||'')}/sql/new" target="_blank" rel="noopener">Supabase → SQL Editor</a> for the EKATRA project.</li><li>Open <code>E:\\Ekatra\\supabase\\2026-12-09_admin_console.sql</code>, copy everything, paste it and press <b>Run</b>.</li><li>It should list 6 functions starting with <code>hub_admin_</code>. Come back here and click <b>↻ Refresh</b>.</li></ol><div class="small muted">Safe to run more than once. It adds admin-only functions; it does not change or delete any data.</div>`,foot:`<button class="btn pri" data-c>Got it</button>`});m.el.querySelector('[data-c]').onclick=m.close}
+
+/* ---------- actions ---------- */
+Object.assign(ACT,{
+ admTab:el=>{S.ui.adm.tab=el.dataset.v||'overview';if(S.route!=='admin')go('admin');else render()},
+ admFilter:el=>{const v=el.dataset.v;Object.assign(S.ui.adm,{tab:'people',q:'',role:'',team:v==='_noteam'?'_none':'',st:v==='_noteam'?'':v});if(S.route!=='admin')go('admin');else render()},
+ admClearF:()=>{Object.assign(S.ui.adm,{q:'',role:'',st:'',team:''});render()},
+ admReload:()=>{load(true);if(S.ui.adm.tab==='log')loadLog(true);reload(['members','teams','activity']);toast('Refreshing…')},
+ admPerson:el=>openPerson(el.dataset.id),admNew:()=>openPerson(null),admBulkAdd:()=>bulkAdd(),
+ admBulkCodes:el=>bulkCodes(el.dataset.v||''),admTempPw:el=>tempPw(el.dataset.v||''),admFixUsernames:()=>fixUsernames(),
+ admSelNone:()=>{S.ui.adm.sel=[];render()},admExport:()=>exportPeople(),admBulkMenu:el=>openMenu?closeMenu():bulkMenu(el),
+ admBulkDisable:el=>setDisabled(S.ui.adm.sel,el.dataset.v==='1'),admRowMenu:el=>openMenu?closeMenu():rowMenu(el),
+ admCf:el=>{S.ui.adm.cf=el.dataset.v;render()},admLk:el=>{S.ui.adm.lk=el.dataset.v;render()},
+ admCopyCode:el=>copy(el.dataset.v,'Code copied'),
+ admMsg:el=>{const x=memberOf(el.dataset.id),c=activeCode(el.dataset.id);if(x&&c)copy(codeMsg(x,c.code,c.expires_at),`Message for ${shortName(x.name)} copied`)},
+ admRevoke:el=>{const x=memberOf(el.dataset.id);confirmBox('Cancel this code?',`${esc(x?.name||'')}'s code stops working straight away.`,'Cancel code').then(ok=>ok&&revoke([el.dataset.id]))},
+ admRenew:el=>bulkCodes([el.dataset.id]),
+ admCopyAll:()=>{const rows=codeRows().filter(r=>r.st==='active');copy(rows.map(r=>codeMsg(r.m,r.c.code,r.c.expires_at)).join('\n\n— — —\n\n'),`${rows.length} messages copied`)},
+ admCodesCsv:()=>{const rows=codeRows();saveCsv(`Ekatra-Setup-Codes-${today()}.csv`,[['Name','Username','Purpose','Setup code','Created','Valid until','Status'],...rows.map(({c,m,st})=>[m.name,m.username||'',m.userId?'Password reset':'First sign-in',c.code,fmtWhen(+c.created_at),new Date(+c.expires_at).toLocaleDateString('en-IN'),st])])},
+ admLogCsv:()=>{const src=ADM.log||S.activity;saveCsv(`Ekatra-Admin-Log-${today()}.csv`,[['When','Who','What','Kind'],...src.map(a=>[fmtWhen(+a.at),a.byName||'',a.text,a.kind])])},
+ admSqlHelp:()=>sqlHelp()
+});
+/* inputs & selects inside the console */
+const deb=debounce(()=>render(),160);
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.adminput;if(!k)return;S.ui.adm[k]=e.target.value;deb()});
+document.addEventListener('change',e=>{const t=e.target;const k=t.dataset&&t.dataset.admchange;if(!k)return;const f=S.ui.adm;
+ if(k==='role'||k==='st'||k==='team'){f[k]=t.value;render();return}
+ if(k==='sel'){const s=new Set(f.sel);t.checked?s.add(t.value):s.delete(t.value);f.sel=[...s];render();return}
+ if(k==='selall'){const ids=peopleList().map(m=>m.id);const s=new Set(f.sel);ids.forEach(i=>t.checked?s.add(i):s.delete(i));f.sel=[...s];render();return}
+ if(k==='role1'){setRole(t.dataset.id,t.value);return}
+ if(k==='lead'){setLeadOf(t.dataset.id,t.value);return}
+ if(k==='jointeam'&&t.value){const mm=memberOf(t.dataset.id),tm=teamOf(t.value);if(mm&&tm)run(()=>BE.update('members',mm.id,{teamIds:[...new Set([...(mm.teamIds||[]),tm.id])]}),`${shortName(mm.name)} added to ${tm.name}`,'members').then(ok=>ok&&log(`added ${mm.name} to ${tm.name}`,'team'))}});
+/* keep login details fresh when people change */
+if(typeof onLive==='function'){const _ol=onLive;onLive=function(k){if(k==='members'&&S.route==='admin')setTimeout(()=>load(true),400);return _ol.apply(this,arguments)}}
+})();
+</script>
+<script>
+/* =====================================================================
+   v13 LIGHT · 12 Dec 2026 — "One circle, infinite impact"
+   Phone-style 5 tabs (Home · Tasks · Team · Programmes · More),
+   sign-in that closes into a circle, one-circle card on Home,
+   team orbit + workload on People, burndown on Batches and Batch
+   readiness, and an impact message when a task is finished.
+   Visual only: never changes data or permissions.
+   ===================================================================== */
+(function(){
+'use strict';
+const RM=()=>document.documentElement.classList.contains('rm')||(typeof reduceMotion==='function'&&reduceMotion());
+const DAY=864e5;
+const weekStart=()=>{const d=new Date();d.setHours(0,0,0,0);const k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);return d.getTime()};
+const isDone=t=>(typeof stKey==='function'?stKey(t.status):t.status)==='done';
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+
+/* ---------- browser bar colour follows the look ---------- */
+{const _am=applyMode;applyMode=function(){const r=_am.apply(this,arguments);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=document.documentElement.dataset.theme==='dark'?'#0c0d0f':'#1A4FA0';return r};applyMode()}
+
+/* ---------- phone: Home · Tasks · Team · Programmes · More ---------- */
+const TAB_TEAM=['people','teams','leave','notices','participation','checkin'];
+const TAB_PROG=['batches','readiness','placements','initiatives','opps'];
+{const _rn=renderNav;renderNav=function(){const r=_rn.apply(this,arguments);const nav=document.getElementById('mobNav');if(!nav)return r;
+ const un=typeof unreadNotices==='function'?unreadNotices().length:0;const rt=S.route;
+ const tabs=[['home','Home','home',['home']],['tasks','Tasks','tasks',['tasks']],['people','Team','people',TAB_TEAM],['batches','Programmes','batches',TAB_PROG]];
+ const inTab=tabs.some(t=>t[3].includes(rt));
+ nav.innerHTML=tabs.map(([k,l,ic,rs])=>{const on=rs.includes(rt);return `<button class="${on?'on':''}" data-act="go" data-route="${k}" ${on?'aria-current="page"':''}>${ICON[ic]||''}<span>${l}</span></button>`}).join('')+
+  `<button class="${inTab?'':'on'}" data-act="moreMenu">${ICON.more||''}<span>More</span>${un?`<span class="cnt">${un}</span>`:''}</button>`;
+ return r}}
+
+/* ---------- sign-in: the page closes into a circle once you are in ---------- */
+{const _al=afterLogin;afterLogin=async function(){const a=document.querySelector('.auth.lp-auth');if(a&&!RM()){a.classList.add('v13-out');await new Promise(r=>setTimeout(r,650))}return _al.apply(this,arguments)}}
+
+/* ---------- impact message when a task is finished ---------- */
+function impactOf(x){
+ const b=x.batchId&&S.batches.find(y=>y.id===x.batchId);
+ if(b){const ts=S.tasks.filter(t=>t.batchId===b.id),cs=(S.checks||[]).filter(i=>i.batchId===b.id&&i.status!=='na');
+  const n=ts.length+cs.length,d=ts.filter(isDone).length+cs.filter(i=>i.status==='done').length;
+  return `Done. Together the team moves ${b.name} to ${pct(d,n)}%${+b.students?` for ${b.students} students`:''}`}
+ const i=x.initiativeId&&S.inits.find(y=>y.id===x.initiativeId);
+ if(i){const ts=S.tasks.filter(t=>t.initiativeId===i.id);return `Done. ${i.name} is now ${pct(ts.filter(isDone).length,ts.length)}% of the way there`}
+ const tm=typeof teamOf==='function'&&teamOf(x.teamId);
+ if(tm){const ws=weekStart();const n=S.tasks.filter(t=>t.teamId===tm.id&&isDone(t)&&+t.doneAt>=ws).length;return `Done. ${tm.name} has finished ${n} task${n===1?'':'s'} together this week`}
+ return 'Done. The whole circle can see it right away'}
+{const _cf=congratsFor;congratsFor=function(x){const r=_cf.apply(this,arguments);try{const msg=impactOf(x);setTimeout(()=>{toast(msg);const el=document.querySelector('#toasts>.toast:last-child');if(el)el.classList.add('v13-imp')},350)}catch(e){console.warn('impact',e)}return r}}
+
+/* ---------- Home: one circle, many impacts ---------- */
+function circleCard(anim){
+ const ppl=S.members.slice().sort((a,b)=>(a.id===myId()?-1:b.id===myId()?1:0)).slice(0,14);
+ const ws=weekStart();const done=S.tasks.filter(t=>isDone(t)&&+t.doneAt>=ws).length+(S.checks||[]).filter(i=>i.status==='done'&&+i.doneAt>=ws).length;
+ const live=S.batches.filter(b=>typeof batchStatus!=='function'||batchStatus(b)==='Ongoing');const stu=live.reduce((a,b)=>a+(+b.students||0),0);
+ const pos=(r,i,k,o)=>{const a=-Math.PI/2+i/Math.max(k,1)*2*Math.PI+(o||0);return [(150+r*Math.cos(a)).toFixed(1),(150+r*Math.sin(a)).toFixed(1)]};
+ const svg=`<svg viewBox="0 0 300 300" role="img" aria-label="${S.members.length} people together reach ${stu} students">
+ ${[0,1,2].map(i=>`<circle class="v13-wave" style="--i:${i}" cx="150" cy="150" r="146" fill="none" stroke="#2E9BDB" stroke-width="2"/>`).join('')}
+ <circle cx="150" cy="150" r="140" fill="none" stroke="#16A34A" stroke-opacity=".5" stroke-width="2" stroke-dasharray="3 5"/>
+ <circle cx="150" cy="150" r="112" fill="none" stroke="#F59E0B" stroke-opacity=".6" stroke-width="2" stroke-dasharray="3 5"/>
+ ${live.slice(0,10).map((b,i)=>{const [x,y]=pos(112,i,Math.min(live.length,10),Math.PI/4);return `<circle cx="${x}" cy="${y}" r="6" fill="#F59E0B"><title>${esc(b.name)}: ${+b.students||0} students</title></circle>`}).join('')}
+ <circle cx="150" cy="150" r="78" fill="none" stroke="var(--a600)" stroke-width="4"/>
+ ${ppl.map((m,i)=>{const [cx,cy]=pos(78,i,ppl.length);return `<g class="${anim?'v13-oav':''}" style="--i:${i};transform-origin:${cx}px ${cy}px"><circle cx="${cx}" cy="${cy}" r="15" fill="${hashCol(m.id)}" stroke="var(--surface,#fff)" stroke-width="3"/><text x="${cx}" y="${(+cy+4).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${esc(initials(m.name))}</text><title>${esc(m.name)}</title></g>`}).join('')}
+ <circle cx="150" cy="150" r="44" fill="var(--a600)"/><text x="150" y="148" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" font-family="Plus Jakarta Sans,Inter,sans-serif">${esc(CONFIG.appName)}</text><text x="150" y="165" text-anchor="middle" font-size="10.5" fill="#fff" opacity=".85">one circle</text></svg>`;
+ const L=[[S.members.length,'var(--a600)','people in one circle'],[done,'#2E9BDB','pieces of work finished together this week'],[live.length,'#F59E0B',`batch${live.length===1?'':'es'} moving forward`],[stu,'#16A34A','students reached']];
+ return `<section id="v13circle"><div class="v13-sec"><h2>Together, ${S.members.length} people reach ${stu} students</h2><span class="v13-chip">One circle, infinite impact</span></div>
+ <div class="v13-card v13-circ">${svg}<div><p class="v13-muted" style="margin:0 0 12px">${esc(CONFIG.appName)} is one circle. When anyone in it finishes a piece of work, the whole circle moves, and the impact ripples out to every batch and student.</p><ul class="v13-rings">${L.map(([v,c,l])=>`<li style="--c:${c}"><i></i><b>${v}</b><span>${l}</span></li>`).join('')}</ul></div></div></section>`}
+
+/* ---------- People: team orbit + who has room ---------- */
+const CAP=6;
+function loadOf(m){const t=today(),wk=addDays(t,7);const mine=S.tasks.filter(x=>!isDone(x)&&(x.assigneeIds||[]).includes(m.id));
+ const late=mine.filter(x=>okDate(x.due)&&x.due<t).length,soon=mine.filter(x=>okDate(x.due)&&x.due>=t&&x.due<=wk).length;return{late,soon,later:mine.length-late-soon,n:mine.length}}
+function orbitCard(anim){
+ const tf=S.ui.memTeam&&S.ui.memTeam!=='_none'?S.ui.memTeam:'';const tm=tf&&teamOf(tf);
+ const ms=S.members.filter(m=>!tf||(m.teamIds||[]).includes(tf)).sort(byName);if(!ms.length)return '';
+ const L=ms.map(m=>({m,...loadOf(m)}));const ring=L.slice(0,16);const free=L.filter(x=>x.n<CAP/2).length,full=L.filter(x=>x.n>=CAP).length;
+ const C=160,R=112;const pos=i=>{const a=-Math.PI/2+i/ring.length*2*Math.PI;return [(C+R*Math.cos(a)).toFixed(1),(C+R*Math.sin(a)).toFixed(1)]};
+ const stroke=x=>x.late?'#DC2626':x.n>=CAP?'#F59E0B':'#16A34A';
+ const svg=`<svg class="v13-orbit" viewBox="0 0 320 320" role="img" aria-label="${esc(tm?tm.name:'Everyone')}: ${ms.length} people in one circle">
+ <circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="var(--a200)" stroke-width="2" stroke-dasharray="4 6"/>
+ <circle cx="${C}" cy="${C}" r="${R+30}" fill="none" stroke="var(--a100)" stroke-width="1.5"/>
+ <g class="${anim?'v13-oring':''}">${ring.map((x,i)=>{const [cx,cy]=pos(i);return `<g class="${anim?'v13-oav':''}" style="--i:${i};transform-origin:${cx}px ${cy}px"><g class="${anim?'v13-up':''}"><circle cx="${cx}" cy="${cy}" r="19" fill="${hashCol(x.m.id)}" stroke="${stroke(x)}" stroke-width="3.5"/><text x="${cx}" y="${(+cy+4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${esc(initials(x.m.name))}</text></g><title>${esc(x.m.name)}: ${x.n} open task${x.n===1?'':'s'}${x.late?`, ${x.late} late`:''}</title></g>`}).join('')}</g>
+ <circle cx="${C}" cy="${C}" r="56" fill="var(--a600)"/><text x="${C}" y="${C-2}" text-anchor="middle" font-size="${(tm?tm.name:'Everyone').length>12?11:14}" font-weight="800" fill="#fff" font-family="Plus Jakarta Sans,Inter,sans-serif">${esc((tm?tm.name:'Everyone').slice(0,20))}</text><text x="${C}" y="${C+16}" text-anchor="middle" font-size="11" fill="#fff" opacity=".85">${ms.length} ${ms.length===1?'person':'people'}</text></svg>`;
+ const rows=L.slice().sort((a,b)=>b.n-a.n||b.late-a.late).slice(0,10);const max=Math.max(CAP+2,...rows.map(x=>x.n));
+ const bar=(x,i)=>{const w=v=>(v/max*100).toFixed(1)+'%';return `<div class="v13-trk">${x.late?`<i style="--i:${i};width:${w(x.late)};background:#DC2626"></i>`:''}${x.soon?`<i style="--i:${i};width:${w(x.soon)};background:var(--a600)"></i>`:''}${x.later?`<i style="--i:${i};width:${w(x.later)};background:var(--a300)"></i>`:''}<span class="v13-cap" style="left:${(CAP/max*100).toFixed(1)}%" title="${CAP} open tasks: a full plate"></span></div>`};
+ return `<section id="v13orbit"><div class="v13-sec"><h2>${esc(tm?tm.name:'Everyone')} in one circle</h2><span class="v13-chip">${free} with room · ${full} at full load</span></div>
+ <div class="v13-card v13-duo">${svg}<div><div class="v13-lgnd"><span><i style="background:#DC2626"></i>Late</span><span><i style="background:var(--a600)"></i>Due this week</span><span><i style="background:var(--a300)"></i>Later</span><span><i style="background:var(--ink);width:2px;opacity:.55"></i>Full plate (${CAP})</span></div>
+ ${rows.map((x,i)=>`<div class="v13-lrow" data-act="openPerson" data-id="${esc(x.m.id)}" role="button" tabindex="0"><span class="v13-ln">${esc(shortName(x.m.name))}</span>${bar(x,i)}<span class="v13-lv"><b>${x.n} open</b>${x.late?`<span class="hi">${x.late} late</span>`:x.n<CAP/2?'<span class="ok">has room</span>':''}</span></div>`).join('')}
+ <p class="v13-muted" style="font-size:12.5px;margin:8px 0 0">Ring colour: green has room, orange is at a full plate, red has late work. Pick a team above to see just that circle.</p></div></div></section>`}
+
+/* ---------- Programmes: burndown per running batch ---------- */
+function burnItems(b){const cs=(S.checks||[]).filter(i=>i.batchId===b.id&&i.status!=='na');if(cs.length)return{kind:'checklist items',its:cs.map(i=>({due:i.due,done:i.status==='done',at:+i.doneAt||0}))};
+ const ts=S.tasks.filter(t=>t.batchId===b.id);return{kind:'tasks',its:ts.map(t=>({due:t.due,done:isDone(t),at:+t.doneAt||+t.updatedAt||0}))}}
+function burnCard(b,anim){
+ if(!okDate(b.start)||!okDate(b.end)||b.end<=b.start)return '';const {kind,its}=burnItems(b);if(its.length<2)return '';
+ const s0=new Date(b.start+'T00:00:00').getTime(),e0=new Date(b.end+'T23:59:59').getTime();const weeks=Math.max(1,Math.ceil((e0-s0)/(7*DAY)));
+ const step=weeks>30?2:1;const N=Math.ceil(weeks/step);const at=k=>s0+k*step*7*DAY;const now=Date.now();
+ const tot=its.length;const plan=[],act=[];
+ for(let k=0;k<=N;k++){const tEnd=Math.min(at(k),e0);const d=new Date(tEnd);const ys=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  plan.push(its.filter(i=>!okDate(i.due)||i.due>ys).length);if(tEnd<=now+7*DAY&&at(k)<=now+step*7*DAY)act.push(its.filter(i=>!(i.done&&i.at&&i.at<=Math.min(tEnd,now))).length)}
+ const W=520,H=210,pl=34,pr=12,pt=14,pb=26;const X=k=>(pl+k/N*(W-pl-pr)).toFixed(1),Y=v=>(pt+(1-v/Math.max(tot,1))*(H-pt-pb)).toFixed(1);
+ const line=a=>a.map((v,k)=>`${k?'L':'M'}${X(k)} ${Y(v)}`).join('');
+ const kNow=Math.min(N,Math.max(0,(now-s0)/(step*7*DAY)));const pNow=plan[Math.min(N,Math.floor(kNow))]??0,aNow=act[act.length-1]??tot;const gap=aNow-pNow;
+ const st=now<s0?['','Not started']:gap<=0?['good','On track']:gap<=Math.max(2,tot*.1)?['warn',`${gap} behind plan`]:['bad',`${gap} behind plan`];
+ const area=act.length>1?`${line(act)}L${X(act.length-1)} ${Y(0)}L${X(0)} ${Y(0)}Z`:'';
+ const grid=[0,.5,1].map(f=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(tot*f)}" y2="${Y(tot*f)}" stroke="var(--line)" stroke-width="1"/><text x="${pl-6}" y="${(+Y(tot*f)+4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="var(--muted)">${Math.round(tot*f)}</text>`).join('');
+ const xt=[0,Math.round(N/2),N].map(k=>`<text x="${X(k)}" y="${H-8}" text-anchor="${k===0?'start':k===N?'end':'middle'}" font-size="10.5" fill="var(--muted)">Week ${k*step+(k===0?1:0)}</text>`).join('');
+ const today_=now>=s0&&now<=e0?`<line x1="${X(kNow)}" x2="${X(kNow)}" y1="${pt}" y2="${H-pb}" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="3 3"/><text x="${X(kNow)}" y="${pt-3}" text-anchor="middle" font-size="10" font-weight="700" fill="#B45309">Today</text>`:'';
+ return `<article class="v13-card"><div class="v13-bdh"><div><h3><a href="#batches" data-act="openBatch" data-id="${esc(b.id)}" style="color:inherit;text-decoration:none">${esc(b.name)}</a></h3><p>${tot} ${kind} · ${aNow} still open · ${weeks}-week course</p></div>${st[1]?`<span class="v13-st ${st[0]}">${st[1]}</span>`:''}</div>
+ <div class="v13-bd"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Burndown for ${esc(b.name)}: ${aNow} of ${tot} ${kind} open, planned ${pNow}">${grid}${xt}
+ <path d="${line(plan)}" fill="none" stroke="var(--a300)" stroke-width="2" stroke-dasharray="5 5"/>
+ ${area?`<path d="${area}" fill="var(--a600)" opacity=".08"/>`:''}${act.length>1?`<path class="${anim?'v13-bdA':''}" pathLength="1" d="${line(act)}" fill="none" stroke="var(--a600)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`:''}
+ ${act.length?`<circle cx="${X(act.length-1)}" cy="${Y(aNow)}" r="4.5" fill="var(--a600)" stroke="var(--surface,#fff)" stroke-width="2"/>`:''}${today_}</svg></div>
+ <div class="v13-lgnd" style="margin:6px 0 0"><span><i style="background:var(--a600)"></i>Still open</span><span><i style="background:var(--a300)"></i>Planned (by due date)</span></div></article>`}
+function burnSection(anim){const bs=S.batches.filter(b=>typeof batchStatus!=='function'||batchStatus(b)==='Ongoing').sort((a,b)=>(a.start||'').localeCompare(b.start||''));
+ const cards=bs.map(b=>burnCard(b,anim)).filter(Boolean).slice(0,6);if(!cards.length)return '';
+ return `<section id="v13burn"><div class="v13-sec"><h2>Burndown</h2><span class="v13-chip">Work still open vs the plan, week by week</span></div><div class="v13-bdgrid">${cards.join('')}</div></section>`}
+
+/* ---------- place the pieces after each render ---------- */
+function put(html,where){const v=document.getElementById('view');if(!v||!html)return;const tpl=document.createElement('template');tpl.innerHTML=html.trim();const el=tpl.content.firstElementChild;
+ const ref=where(v);if(ref&&ref.parentElement)ref.after(el);else v.prepend(el)}
+const lastOf=(v,sels)=>{let r=null;for(const s of sels){const xs=v.querySelectorAll(':scope>'+s);if(xs.length)r=xs[xs.length-1]}return r};
+function place(){const v=document.getElementById('view');if(!v||!S.loaded||!me())return;const anim=v.classList.contains('enter')&&!RM();
+ try{
+  if(S.route==='home'&&!document.getElementById('v13circle'))put(circleCard(anim),v=>lastOf(v,['.h12-hero','.tier-sw','.h12-bar','.h12-wrap']));
+  if(S.route==='people'&&!S.ui.person&&!document.getElementById('v13orbit'))put(orbitCard(anim),v=>lastOf(v,['.pg-hero','.toolbar']));
+  if((S.route==='batches'&&!S.ui.batchOpen||S.route==='readiness'&&(S.ui.rd||{}).view!=='items'&&(S.ui.rd||{}).view!=='people')&&!document.getElementById('v13burn'))put(burnSection(anim),v=>lastOf(v,['.pg-hero','.toolbar','.grid.kpis']));
+ }catch(e){console.error('v13',e)}}
+EK12.after.push(place);
+/* some pages redraw parts of the view on their own: put the pieces back when that happens */
+{let q=0,w=null;const mo=new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;place()})});
+ const hook=()=>{const root=document.getElementById('root');if(!root)return setTimeout(hook,300);new MutationObserver(()=>{const v=document.getElementById('view');if(v&&v!==w){w=v;mo.observe(v,{childList:true})}}).observe(root,{childList:true,subtree:false});const v=document.getElementById('view');if(v){w=v;mo.observe(v,{childList:true})}};hook()}
+/* the app may have drawn itself before this script loaded: draw once more with the new pieces */
+try{if(S.loaded&&me()&&shellBuilt)render()}catch(e){}
+})();
 </script>
 </body></html>
