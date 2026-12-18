@@ -3364,6 +3364,7 @@ function makeBackend(){
     async del(col,id){const d=chk(await sb.from(COLS[col]).delete().eq('id',id).select('id'));if(!d||!d.length)throw{code:'denied'}},
     async delWhere(col,field,val){return(chk(await sb.from(COLS[col]).delete().eq(field,val).select('id'))||[]).length},
     async invite(memberId){return chk(await sb.rpc('hub_create_invite',{p_member:memberId}))},
+    async callFn(name,body){const{data,error}=await sb.functions.invoke(name,{body:body||{}});if(error){let msg=error.message||'Could not reach the server';try{const j=await error.context.json();msg=j.error||msg}catch{}throw new Error(msg)}return data},
     async adminCreate(users,password,reset){const{data,error}=await sb.functions.invoke('hub-admin-users',{body:{users,password,reset:!!reset}});if(error){let msg='Could not create logins.';try{const j=await error.context.json();if(j&&j.error)msg=j.error}catch{}throw new Error(msg)}if(!data||!data.ok)throw new Error((data&&data.error)||'Could not create logins.');return data.results},
     async passwordChanged(){chk(await sb.rpc('hub_password_changed'))},
     async rpc(fn,args){return chk(await sb.rpc(fn,args||{}))},
@@ -3431,7 +3432,7 @@ const LEAVE_COL={'Leave':'#dc2626','On duty':'var(--a600)','Travel':'var(--a600)
 const DOC_CATS=['SOP / Process','Format / Template','Circular / Order','Syllabus / Curriculum','Schedule / Timetable','Report','Presentation','Policy','Other'];
 const NOTICE_PRI=[['Normal','var(--a500)'],['Important','#d97706'],['Urgent','#dc2626']];
 const COURSES=['PGCP-AI','PGCP-BDA','PGCP-AC','PGCP-HPC','PG-DBDA','PG-DAI','PG-DAC','PG-DHPCSA','Staff training','Corporate training'];
-const VIS=[['all','Everyone','All staff in '+'Ekatra'],['team','Team only','Only the selected team(s), people involved, HoD'],['leads','Leads & management','Team heads, HoD, Section Head + people involved'],['private','Confidential','Only people directly involved + HoD / admins']];
+const VIS=[['all','Everyone','All staff in '+'Ekatra'],['team','My team','The whole team, the people involved, their team head and HoD'],['leads','Leads & management','Team heads, HoD, Section Head + people involved'],['private','Only people involved','Whoever gave it, the people doing it, their team head and HoD']];
 const VIS_COL={team:'var(--a600)',leads:'#d97706',private:'#dc2626'};
 const ALL_COL='#334155';
 const sv=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -3496,17 +3497,18 @@ const isAdmin=()=>me()?.role==='admin';
 const teamOf=id=>S.tm.get(id)||null;
 const memberOf=id=>S.mm.get(id)||null;
 const teamMembers=tid=>cached('tm:'+tid,()=>S.members.filter(m=>(m.teamIds||[]).includes(tid)).sort(byName));
-const leadsTeam=tid=>{if(isAdmin())return true;const m=me(),t=teamOf(tid);return !!(m&&t&&t.leadId===m.id)};
+const leadsTeam=tid=>{const m=me(),t=teamOf(tid);return !!(m&&t&&t.leadId===m.id)};
 /* headsTeam: actually heads that team. Admin role does NOT give edit rights on other people's work — only view. */
 const headsTeam=tid=>{const m=me(),t=teamOf(tid);return !!(m&&t&&t.leadId===m.id)};
-const isLeadAny=()=>isAdmin()||S.teams.some(t=>t.leadId===myId());
+const isLeadAny=()=>S.teams.some(t=>t.leadId===myId());
 const myTeams=()=>me()?.teamIds||[];
-const fullAccess=()=>isAdmin()||isHod();
-const canManageTask=t=>fullAccess()||(!!t.createdBy&&t.createdBy===myId())||(!!t.ownerId&&t.ownerId===myId());
+const seesAllWork=()=>isHod()||!!(S.rights&&S.rights.seesAll);const isSuperAdmin=()=>!!(S.rights&&S.rights.super);
+const fullAccess=()=>seesAllWork();
+const canManageTask=t=>fullAccess()||(!!t.createdBy&&t.createdBy===myId())||headsTeam(t.teamId);
 const involvedIn=t=>{const i=myId();return !!i&&((t.assigneeIds||[]).includes(i)||(t.helperIds||[]).includes(i)||t.ownerId===i)};
 const doesTask=t=>{const i=myId();return !!i&&((t.assigneeIds||[]).includes(i)||t.ownerId===i)};
 const canUpdateTask=t=>!!me()&&(canManageTask(t)||doesTask(t));
-const canCreateTask=()=>isAdmin()||isHod()||S.teams.some(t=>leadsTeam(t.id));
+const canCreateTask=()=>isHod()||S.teams.some(t=>leadsTeam(t.id));
 /* owned event types (e.g. Emerging Tech Seminar → Tanmay): only the owner(s) add / edit / delete; everyone else reads */
 const evOwnerRow=t=>(S.evowners||[]).find(o=>o.type===t&&(o.ownerIds||[]).length);
 const typeOwners=t=>evOwnerRow(t)?.ownerIds||[];
@@ -3548,6 +3550,7 @@ function awayOn(d){return S.leaves.filter(l=>okDate(l.from)&&okDate(l.to)&&l.fro
 /* ---------------- ui primitives ---------------- */
 function toast(msg,kind){const el=document.createElement('div');el.className='toast'+(kind==='error'?' error':'');el.textContent=msg;$('#toasts').append(el);setTimeout(()=>el.remove(),kind==='error'?6500:3000)}
 function errMsg(e){const c=e&&(e.code||'');const m=String(e&&e.message||'');
+ if(c==='42501'&&m&&m.length<160&&!/row-level security|permission denied/i.test(m))return m;
  if(c==='denied'||c==='42501'||/row-level security|permission/i.test(m))return"You don't have permission to do that.";
  if(/Failed to fetch|NetworkError|network/i.test(m))return"Can't reach the server — check your internet connection and try again.";
  if(c==='23505')return'That already exists.';
@@ -3596,7 +3599,7 @@ function onLive(c){pending.add(c);flushLive()}
 async function loadAll(){await reload(Object.keys(COLS),true);S.loaded=true;bump();schedule()}
 let rq=0;function schedule(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;render()})}
 function log(text,kind='info',item){const m=me();if(!m)return;const vis=item?.visibility||'all';
- const teams=item?(item.teamIds||(item.teamId?[item.teamId]:[])):[];const people=item?[...(item.assigneeIds||[]),...(item.helperIds||[]),...(item.memberIds||[]),...(item.attendeeIds||[]),item.ownerId,item.coordinatorId].filter(Boolean):[];
+ const teams=item?(item.teamIds||(item.teamId?[item.teamId]:[])):[];const people=item?[...(item.assigneeIds||[]),...(item.helperIds||[]),...(item.memberIds||[]),...(item.attendeeIds||[]),item.ownerId,item.coordinatorId,item.createdBy].filter(Boolean):[];
  BE.add('activity',{id:uid(),text:String(text).slice(0,300),kind,by:m.id,byName:m.name,at:Date.now(),visibility:vis,teamIds:teams,people}).then(()=>onLive('activity')).catch(()=>{})}
 const actor=()=>({by:myId(),byName:me()?.name||'Someone'});
 
@@ -3676,7 +3679,7 @@ function render(){
  $('#pageTitle').textContent=pageTitle();
  renderBell();
  $('#offBar').innerHTML=S.online?'':`<div class="offline">Live updates paused — reconnecting. Changes you make are still saved.</div>`;
- const R={home:viewHome,tasks:viewTasks,calendar:viewCalendar,batches:viewBatches,initiatives:viewInitiatives,participation:viewParticipation,notices:viewNotices,leave:viewLeave,docs:viewDocs,reports:viewReports,insights:viewInsights,reminders:viewReminders,placements:viewPlacements,readiness:viewReadiness,checkin:viewCheckin,opps:viewOpps,teams:viewTeams,people:viewPeople,timeline:viewTimeline,admin:(typeof window.viewAdmin==='function'?window.viewAdmin:viewHome),mission:(typeof window.viewMission==='function'?window.viewMission:viewHome)}[S.route]||viewHome;
+ const R={home:viewHome,tasks:viewTasks,calendar:viewCalendar,batches:viewBatches,initiatives:viewInitiatives,participation:viewParticipation,notices:viewNotices,leave:viewLeave,docs:viewDocs,reports:viewReports,insights:viewInsights,reminders:viewReminders,placements:viewPlacements,readiness:viewReadiness,checkin:viewCheckin,opps:viewOpps,teams:viewTeams,people:viewPeople,timeline:viewTimeline,admin:(typeof window.viewAdmin==='function'?window.viewAdmin:viewHome),mission:(typeof window.viewMission==='function'?window.viewMission:viewHome),admissions:(typeof window.viewAdmissions==='function'?window.viewAdmissions:viewHome),exams:(typeof window.viewExams==='function'?window.viewExams:viewHome)}[S.route]||viewHome;
  const key=[S.route,S.ui.person,S.ui.batchOpen,S.ui.initOpen,S.ui.teamOpen,S.route==='people'?S.ui.ptab:'',S.route==='home'?S.ui.homeView:'',S.route==='insights'?S.ui.ins.weeks+S.ui.ins.team:''].join('|');const entering=key!==lastViewKey;lastViewKey=key;
  pendingCharts=[];v.dataset.route=S.route;v.innerHTML=R();
  for(const[k,val,sel]of drafts){const n=v.querySelector(k);if(n&&n.value===n.defaultValue){n.value=val;if(sel!=null)dfocus=[n,sel]}}
@@ -3761,10 +3764,10 @@ function viewHome(){
   <div class="card pad b-batch"><h3>Running batches<span class="sp"></span><button class="btn sm ghost" data-act="go" data-route="batches">All →</button></h3>${ongoing.length?`<div class="list">${ongoing.slice(0,5).map(batchMini).join('')}</div>`:'<div class="empty small">No batch is running right now.</div>'}</div></div>`;
   h+=`<div class="bento">${doNextCard().replace('class="card pad donext"','class="card pad donext b-donext"')}${upcomingCard().replace('class="card pad"','class="card pad b-up"')}${glance}</div>`;more+=`<div style="margin-top:16px">${winsCard(14,5)}</div>`;
   more+=`<div class="card pad" style="margin-top:16px"><h3>My contribution<span class="sp"></span><button class="btn sm ghost" data-act="myProfile" data-tab="log">Work log →</button></h3>${heatmap(activityDays(m.id),26,'My activity')}</div>`;
-  more+=`<div class="card pad" style="margin-top:16px"><h3>Latest across the centre<span class="sp"></span><button class="btn sm ghost" data-act="go" data-route="timeline">Timeline →</button></h3>${activityList(S.activity.slice(0,6))}</div>`;
+  more+=`<div class="card pad" style="margin-top:16px"><h3>What concerns you<span class="sp"></span><button class="btn sm ghost" data-act="go" data-route="timeline">Timeline →</button></h3>${activityList(S.activity.slice(0,6))}</div>`;
   return h+calmMore('home-me','More on your day','Your numbers, this week, recent wins, your contribution and centre updates',more);
  }
- const scope=isAdmin()||isHod()?'all':'lead';const myT=S.teams.filter(x=>scope==='all'||leadsTeam(x.id));const tids=new Set(myT.map(x=>x.id));
+ const scope=seesAllWork()?'all':'lead';const myT=S.teams.filter(x=>scope==='all'||leadsTeam(x.id));const tids=new Set(myT.map(x=>x.id));
  const tasks=S.tasks.filter(x=>tids.has(x.teamId));const open=tasks.filter(x=>x.status!=='done');
  const ongoing=S.batches.filter(b=>batchStatus(b)==='Ongoing'&&(scope==='all'||tids.has(b.teamId)));
  const activeInit=S.inits.filter(i=>!['Completed','Idea'].includes(i.status)&&(scope==='all'||tids.has(i.teamId)));
@@ -3849,7 +3852,7 @@ async function setStatus(id,st){const x=S.tasks.find(t=>t.id===id);if(!x||stKey(
  if(st!=='todo'&&openBlockers(x).length)toast(`Heads-up: still waiting on “${openBlockers(x)[0].title}”`);
  const sp=statusPatch(x,st);if(await optimistic('tasks',id,sp,{logText:`moved "${x.title}" to ${stLabel(sp.status)}`,item:x})){if(sp.status==='done')congratsFor(x)}}
 async function quickTask(){const ti=$('#qtTitle');const title=ti.value.trim();if(!title){ti.focus();return}const teamId=$('#qtTeam').value;const due=$('#qtDue').value||'';const who=$('#qtWho').value;
- const row={id:uid(),title,description:'',teamId,due,ownerId:who||'',assigneeIds:who?[who]:[],helperIds:[],priority:'Medium',status:'todo',progress:0,visibility:'all',createdBy:myId(),createdAt:Date.now(),updatedAt:Date.now(),updates:[{...actor(),at:Date.now(),text:'Task created',progress:0}]};
+ const row={id:uid(),title,description:'',teamId,due,ownerId:who||'',assigneeIds:who?[who]:[],helperIds:[],priority:'Medium',status:'todo',progress:0,visibility:'private',createdBy:myId(),createdAt:Date.now(),updatedAt:Date.now(),updates:[{...actor(),at:Date.now(),text:'Task created',progress:0}]};
  ti.value=''; // empty it before saving: the redraw keeps typed text, and this text is being saved
  if(!await run(()=>BE.add('tasks',row),'Task added','tasks')){const n=$('#qtTitle');if(n&&!n.value)n.value=title;return}
  {log(`created task "${title}" for ${teamOf(teamId)?.name||'a team'}`,'task',row);setTimeout(()=>$('#qtTitle')?.focus(),50)}}
@@ -3868,7 +3871,7 @@ function openTaskForm(x,preset={}){
  <div class="fld"><label for="f_init">Initiative (optional)</label><select class="inp" id="f_init"><option value="">—</option>${S.inits.map(i=>`<option value="${esc(i.id)}" ${cur.initiativeId===i.id?'selected':''}>${esc(i.name)}</option>`).join('')}</select></div></div>
  <div class="row2"><div class="fld"><label for="f_status">Status</label><select class="inp" id="f_status">${STATUSES.map(([k,l])=>`<option value="${k}" ${stKey(cur.status)===k?'selected':''}>${l}</option>`).join('')}</select></div>
  <div class="fld"><label for="f_prog">Progress: <span id="f_pv">${pct(cur.progress)}%</span></label><input type="range" id="f_prog" min="0" max="100" step="5" value="${pct(cur.progress)}"></div></div>
- ${visField(cur.visibility||'all')}<div class="err" id="f_err"></div>`,foot:`<button class="btn" data-c>Cancel</button><button class="btn pri" data-s>${x?'Save changes':'Create task'}</button>`});
+ ${visField(cur.visibility||'private')}<div class="err" id="f_err"></div>`,foot:`<button class="btn" data-c>Cancel</button><button class="btn pri" data-s>${x?'Save changes':'Create task'}</button>`});
  const r=m.el;const sel=new Set(cur.assigneeIds||[]);
  const fill=()=>{r.querySelectorAll('#f_assg input').forEach(i=>i.checked?sel.add(i.value):sel.delete(i.value));const t=V(r,'#f_team').value;const all=V(r,'#f_allm').checked;
   const ms=all?[...S.members].sort(byName):[...new Set([...teamMembers(t),...[...sel].map(memberOf).filter(Boolean)])];
@@ -3889,18 +3892,28 @@ function openTaskForm(x,preset={}){
   if(ok)m.close();else btn.disabled=false;
  };
 }
+/* who can see this task: the same rule the database uses (need to know, 18 Dec 2026) */
+function seenBy(x){const t=teamOf(x.teamId);const v=x.visibility||'all';if(v==='all')return 'Everyone in Ekatra';
+ const ids=[...new Set([x.createdBy,x.ownerId,...(x.assigneeIds||[]),...(x.helperIds||[]),t&&t.leadId].filter(Boolean))];
+ const shown=v==='team'?ids.filter(i=>!(memberOf(i)?.teamIds||[]).includes(x.teamId)):ids;
+ const ppl=shown.map(memberOf).filter(Boolean).map(m=>esc(shortName(m.name))+(t&&m.id===t.leadId?' (team head)':''));
+ return [v==='team'?'Everyone in '+esc(t?.name||'the team'):'',...ppl,v==='leads'?'all team heads':'','HoD'].filter(Boolean).join(', ')}
+/* who may choose who sees a task: the same people the database allows (giver, owner, team head, HoD) */
+const canSetVis=x=>canManageTask(x)||(!!x.ownerId&&x.ownerId===myId());
 function openTask(id){
  const x=S.tasks.find(t=>t.id===id);if(!x)return;
  const p=progOf(x);const od=isOverdue(x);const cu=canUpdateTask(x),cm=canManageTask(x);const mid=myId();
  const names=ids=>(ids||[]).map(memberOf).filter(Boolean).map(a=>`<a href="#people" data-act="openPerson" data-id="${esc(a.id)}" data-close>${esc(a.name)}</a>`).join(', ')||'—';
  const upd=[...(x.updates||[])].reverse();const b=x.batchId?S.batches.find(y=>y.id===x.batchId):null;const ini=x.initiativeId?S.inits.find(y=>y.id===x.initiativeId):null;
- const notInvolved=!involvedIn(x)&&x.status!=='done';
- const body=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${teamTag(x.teamId)}<span class="pill s-${stKey(x.status)}">${stLabel(x.status)}</span><span class="pill p-${prio(x.priority).toLowerCase()}">${prio(x.priority)}</span>${visBadge(x.visibility)}</div>
+ const notInvolved=!involvedIn(x)&&!cm&&x.status!=='done';
+ const body=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${teamTag(x.teamId)}<span class="pill s-${stKey(x.status)}">${stLabel(x.status)}</span><span class="pill p-${prio(x.priority).toLowerCase()}">${prio(x.priority)}</span>${visBadge(x.visibility)}${cm?'<span style="flex:1"></span><button type="button" class="btn sm" data-ed2>Edit task</button>':''}</div>
+ ${cu&&!cm?`<div class="small muted">You update the progress. The title, date and people are changed by ${esc(shortName(memberOf(x.createdBy)?.name||'the person who gave it'))} or the team head.</div>`:''}
  ${x.description?`<div style="white-space:pre-wrap">${esc(x.description)}</div>`:''}
  <dl class="kv"><dt>Due</dt><dd class="${od?'od':''}">${okDate(x.due)?fmtLong(x.due)+(od?' (overdue)':''):'—'}</dd>
  <dt>Owner</dt><dd>${names([x.ownerId].filter(Boolean))}</dd><dt>Doing it</dt><dd>${names(x.assigneeIds)}</dd><dt>Helped by</dt><dd>${names(x.helperIds)}</dd>
  ${b?`<dt>Batch</dt><dd><a href="#batches" data-act="openBatch" data-id="${esc(b.id)}" data-close>${esc(b.name)}</a></dd>`:''}${ini?`<dt>Initiative</dt><dd><a href="#initiatives" data-act="openInit" data-id="${esc(ini.id)}" data-close>${esc(ini.name)}</a></dd>`:''}
  <dt>Progress</dt><dd><div style="display:flex;gap:10px;align-items:center"><div class="bar" style="flex:1;--c:${STATUS_COL[stKey(x.status)]}"><i style="width:${p}%"></i></div><b>${p}%</b></div></dd>
+ <dt>Seen by</dt><dd class="small"><div>${seenBy(x)}</div>${canSetVis(x)?`<select class="inp" id="tk_vis" aria-label="Who can see this task" style="margin-top:6px;max-width:100%">${VIS.map(([k,l,d])=>`<option value="${k}" title="${esc(d)}" ${(x.visibility||'all')===k?'selected':''}>${l}</option>`).join('')}</select>`:''}</dd>
  <dt>Created</dt><dd>${x.createdAt?new Date(+x.createdAt).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'—'}${memberOf(x.createdBy)?' by '+esc(memberOf(x.createdBy).name):''}</dd>
  ${x.doneAt&&x.status==='done'?`<dt>Completed</dt><dd>${new Date(+x.doneAt).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</dd>`:''}</dl>
  ${x.status==='done'?`<div class="list">${winLi(x)}</div>`:''}
@@ -3929,7 +3942,9 @@ function openTask(id){
    const cur=S.tasks.find(t=>t.id===id)||x;V(r,'#u_go').disabled=true;const patch=statusPatch(cur,st,pr,txt||(helper?`${memberOf(helper)?.name} helped with this`:`Updated to ${stLabel(st)}`));
    if(helper)patch.helperIds=[...new Set([...(cur.helperIds||[]),helper])];
    if(await run(()=>BE.update('tasks',id,patch),'Update posted','tasks')){log(`updated "${x.title}" — ${stLabel(st)}, ${st==='done'?100:pr}%`+(helper?` (helped by ${memberOf(helper)?.name})`:''),'task',x);m.close();if(patch.status==='done'&&stKey(cur.status)!=='done')congratsFor(cur);else setTimeout(()=>openTask(id),80)}else V(r,'#u_go').disabled=false}}
- if(cm){V(r,'[data-ed]').onclick=()=>{m.close();openTaskForm(x)};
+ const vs=r.querySelector('#tk_vis');if(vs)vs.onchange=async()=>{const cur=S.tasks.find(t=>t.id===id)||x;const lbl=(VIS.find(v=>v[0]===vs.value)||[])[1]||vs.value;
+  if(await saveTask(cur,{visibility:vs.value},'Now seen by: '+lbl)){m.close();setTimeout(()=>openTask(id),80)}else vs.value=cur.visibility||'all'};
+ if(cm){V(r,'[data-ed]').onclick=()=>{m.close();openTaskForm(x)};const e2=r.querySelector('[data-ed2]');if(e2)e2.onclick=()=>{m.close();openTaskForm(x)};
   V(r,'[data-del]').onclick=async()=>{if(await confirmBox('Delete task?',`"<b>${esc(x.title)}</b>" and its work log will be deleted. This can't be undone.`,'Delete task')){if(await run(()=>BE.del('tasks',id),'Task deleted','tasks')){log(`deleted task "${x.title}"`,'task',x);m.close()}}}}
 }
 function exportTasks(){const rows=[['Title','Team','Status','Progress %','Priority','Due','Owner','Assignees','Helpers','Batch','Initiative','Completed on','Visibility','Description']];
@@ -4542,7 +4557,7 @@ function viewLeave(){
  ${past.length?`<details class="card pad" style="margin-top:16px"><summary style="cursor:pointer;font-weight:600">Past (${past.length})</summary><div class="list" style="margin-top:8px">${past.map(row).join('')}</div></details>`:''}`;
  return h;
 }
-function openLeaveForm(l){const cur=l||{memberId:myId(),type:'Leave',from:today(),to:today()};const canOthers=isLeadAny();
+function openLeaveForm(l){const cur=l||{memberId:myId(),type:'Leave',from:today(),to:today()};const canOthers=isAdmin()||isLeadAny()||isHod();
  const m=openModal({title:l?'Edit leave / duty':'Add leave / duty',body:`${canOthers?`<div class="fld"><label for="l_m">Person</label><select class="inp" id="l_m">${memberOpts(cur.memberId)}</select></div>`:''}
  <div class="fld"><label for="l_t">Type</label><select class="inp" id="l_t">${LEAVE_TYPES.map(x=>`<option ${cur.type===x?'selected':''}>${x}</option>`).join('')}</select></div>
  <div class="row2"><div class="fld"><label for="l_f">From</label><input class="inp" type="date" id="l_f" value="${esc(cur.from)}"></div><div class="fld"><label for="l_to">To</label><input class="inp" type="date" id="l_to" value="${esc(cur.to)}"></div></div>
@@ -4638,14 +4653,14 @@ function viewTeams(){
  return h;
 }
 function teamDetail(t){
- const s=teamStats(t.id);const c=col(t.color);const ms=teamMembers(t.id);const lead=memberOf(t.leadId);const can=leadsTeam(t.id);
+ const s=teamStats(t.id);const c=col(t.color);const ms=teamMembers(t.id);const lead=memberOf(t.leadId);const can=isAdmin()||leadsTeam(t.id);
  const counts=STATUSES.map(([k])=>s.ts.filter(x=>stKey(x.status)===k).length);
  const up=sortEv(S.events.filter(e=>okDate(e.date)&&e.date>=today()&&e.type!=='Session'&&(e.teamIds||[]).some(i=>i===t.id||i==='all')&&(e.status||'scheduled')==='scheduled')).slice(0,6);
  const openT=s.ts.filter(x=>x.status!=='done').sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));
  const inits=S.inits.filter(i=>i.teamId===t.id);const bs=S.batches.filter(b=>b.teamId===t.id&&batchStatus(b)!=='Completed');
  return `<button class="btn sm back" data-act="closeTeam">← All teams</button>
  <div class="card tcardx" style="--c:${c};cursor:default;padding:22px;margin-bottom:16px"><div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:200px"><h2 style="margin:0;font-size:22px">${esc(t.name)}</h2><div class="muted" style="margin-top:4px">${esc(t.description||'')}</div><div class="small" style="margin-top:8px">Head: <b>${lead?personLink(lead):'Not set'}</b> · ${ms.length} member${ms.length!==1?'s':''}</div></div>
- <div style="display:flex;gap:8px;flex-wrap:wrap">${can?`<button class="btn sm" data-act="newTaskTeam" data-id="${esc(t.id)}">+ Task</button>`:''}${isAdmin()?`<button class="btn sm" data-act="editTeam" data-id="${esc(t.id)}">Edit team</button><button class="btn sm dan" data-act="delTeam" data-id="${esc(t.id)}">Remove team</button>`:''}</div></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap">${(leadsTeam(t.id)||isHod())?`<button class="btn sm" data-act="newTaskTeam" data-id="${esc(t.id)}">+ Task</button>`:''}${isAdmin()?`<button class="btn sm" data-act="editTeam" data-id="${esc(t.id)}">Edit team</button><button class="btn sm dan" data-act="delTeam" data-id="${esc(t.id)}">Remove team</button>`:''}</div></div>
  <div style="display:flex;gap:16px;align-items:center;margin-top:14px"><div style="flex:1"><div class="statusbar">${STATUSES.map(([k],i)=>counts[i]?`<i style="width:${counts[i]/s.ts.length*100}%;background:${STATUS_COL[k]}"></i>`:'').join('')}</div>
  <div class="legend">${STATUSES.map(([k,l],i)=>`<span style="--c:${STATUS_COL[k]}">${l} ${counts[i]}</span>`).join('')}</div></div><div style="text-align:right"><div style="font-size:24px;font-weight:750">${s.avg}%</div><div class="small muted">overall progress</div></div></div></div>
  <div class="grid two"><div class="card pad"><h3>People<span class="sp"></span>${can?`<button class="btn sm" data-act="addToTeam" data-id="${esc(t.id)}">+ Add</button>`:''}</h3>
@@ -4785,7 +4800,7 @@ function changePassword(){const m=openModal({title:'Change password',body:`<div 
 /* =================== TIMELINE =================== */
 function viewTimeline(){
  const done=S.events.filter(e=>e.status==='done').sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,30);
- return `<div class="grid two"><div class="card pad"><h3>Everything that happened</h3>${activityList(S.activity)}</div>
+ return `<div class="grid two"><div class="card pad"><h3>What concerns you</h3>${activityList(S.activity)}</div>
  <div class="card pad" style="align-self:start"><h3>Completed events</h3>${done.length?`<div class="list">${done.map(e=>`<div class="li click" data-act="openEvent" data-id="${esc(e.id)}"><div class="datebox" style="background:color-mix(in srgb,#16a34a 8%,var(--mix));color:var(--green)"><b>${parseYmd(e.date).getDate()}</b><span>${parseYmd(e.date).toLocaleDateString('en-IN',{month:'short'})}</span></div><div class="grow"><div class="t">${esc(e.title)}</div><div class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${e.outcome?esc(e.outcome.slice(0,90)):''}</div></div></div>`).join('')}</div>`:`<div class="empty small">Open an event and choose "Mark as done" to record its outcome.</div>`}</div></div>`;
 }
 
@@ -5244,7 +5259,7 @@ function openCommand(){if(cmdOpen){cmdOpen.close();return}closeMenu();
  V(m.el,'#cmdRes').addEventListener('mousemove',e=>{const b=e.target.closest('.cmd-it');if(b&&+b.dataset.i!==idx){idx=+b.dataset.i;V(m.el,'.cmd-it.act')?.classList.remove('act');b.classList.add('act')}});
  draw();setTimeout(()=>inp.focus(),20)}
 async function cmdCreateTask(tc){if(!tc.team||!leadsTeam(tc.team)){toast('Only team heads can create tasks for that team.','error');return}
- const row={id:uid(),title:tc.title,description:'',teamId:tc.team,due:tc.due||'',ownerId:tc.who||'',assigneeIds:tc.who?[tc.who]:[],helperIds:[],priority:'Medium',status:'todo',progress:0,visibility:'all',createdBy:myId(),createdAt:Date.now(),updatedAt:Date.now(),updates:[{...actor(),at:Date.now(),text:'Task created',progress:0}],kudos:[]};
+ const row={id:uid(),title:tc.title,description:'',teamId:tc.team,due:tc.due||'',ownerId:tc.who||'',assigneeIds:tc.who?[tc.who]:[],helperIds:[],priority:'Medium',status:'todo',progress:0,visibility:'private',createdBy:myId(),createdAt:Date.now(),updatedAt:Date.now(),updates:[{...actor(),at:Date.now(),text:'Task created',progress:0}],kudos:[]};
  S.tasks.push(row);bump();vt(()=>render());
  try{await BE.add('tasks',row);toast(`Task created${tc.who?' for '+shortName(memberOf(tc.who).name):''}`);log(`created task "${tc.title}" for ${teamOf(tc.team)?.name||'a team'}`,'task',row);onLive('tasks')}
  catch(e){S.tasks=S.tasks.filter(t=>t.id!==row.id);bump();render();toast(errMsg(e),'error')}}
@@ -6352,8 +6367,8 @@ function createMenu(el){const items=[];
 function moreMenu(el){const un=unreadNotices().length;const ks=['reminders','initiatives','placements','participation','notices','insights','reports','docs','teams','people','timeline'];
  popMenu(el,ks.map(k=>`<button data-r="${k}">${ICON[k]}<span><b style="font-weight:500">${(ROUTES.find(r=>r[0]===k)||[])[1]}</b></span>${k==='notices'&&un?`<span class="cnt" style="margin-left:auto;background:var(--pink);color:#fff;border-radius:8px;padding:0 6px;font-size:11px">${un}</span>`:''}</button>`).join('')+`<button data-r="_me">${ICON.people}<span><b style="font-weight:500">My profile</b></span></button><button data-r="_out">${ICON.logout}<span><b style="font-weight:500">Sign out</b></span></button>`,
  m=>m.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{closeMenu();const r=b.dataset.r;if(r==='_out')signOut();else if(r==='_me')ACT.myProfile({dataset:{}});else go(r)}))}
-function meMenu(el){popMenu(el,`<button data-r="me">${ICON.people}<span><b style="font-weight:500">My profile</b><small>Tasks, work done, participation</small></span></button><button data-r="st"><span style="width:18px;text-align:center">${esc(statusOf(me())?.e||'💬')}</span><span><b style="font-weight:500">Set status</b><small>${esc(statusOf(me())?.t||'Let colleagues know where you are')}</small></span></button><button data-r="pz"><span style="width:18px;text-align:center">🎨</span><span><b style="font-weight:500">Personalise</b><small>Colour, name, home page</small></span></button><button data-r="edit">${ICON.tasks}<span><b style="font-weight:500">Edit my profile</b></span></button><button data-r="light"><span style="width:18px;text-align:center">◐</span><span><b style="font-weight:500">Try Ekatra Light</b><small>Today, cycles and checklists, simpler</small></span></button><button data-r="tour"><span style="width:18px;text-align:center">🧭</span><span><b style="font-weight:500">Take the tour</b><small>A 1-minute walk through Ekatra</small></span></button><button data-r="pw">${ICON.key}<span><b style="font-weight:500">Change password</b></span></button><button data-r="out">${ICON.logout}<span><b style="font-weight:500">Sign out</b><small>${esc(S.session?.user?.email||'')}</small></span></button>`,
- m=>m.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{closeMenu();const r=b.dataset.r;if(r==='me')ACT.myProfile({dataset:{}});if(r==='edit')openMemberForm(me());if(r==='pw')changePassword();if(r==='st')openStatus();if(r==='pz')openPersonalise();if(r==='out')signOut();if(r==='tour')startTour(true);if(r==='light')location.href='light/'}))}
+function meMenu(el){popMenu(el,`<button data-r="me">${ICON.people}<span><b style="font-weight:500">My profile</b><small>Tasks, work done, participation</small></span></button><button data-r="st"><span style="width:18px;text-align:center">${esc(statusOf(me())?.e||'💬')}</span><span><b style="font-weight:500">Set status</b><small>${esc(statusOf(me())?.t||'Let colleagues know where you are')}</small></span></button><button data-r="pz"><span style="width:18px;text-align:center">🎨</span><span><b style="font-weight:500">Personalise</b><small>Colour, name, home page</small></span></button><button data-r="edit">${ICON.tasks}<span><b style="font-weight:500">Edit my profile</b></span></button><button data-r="light"><span style="width:18px;text-align:center">◐</span><span><b style="font-weight:500">Try Ekatra Light</b><small>Today, cycles and checklists, simpler</small></span></button><button data-r="tour"><span style="width:18px;text-align:center">🧭</span><span><b style="font-weight:500">Take the tour</b><small>A 1-minute walk through Ekatra</small></span></button><button data-r="cal"><span style="width:18px;text-align:center">📅</span><span><b style="font-weight:500">Calendar and email</b><small>Google Calendar, morning email</small></span></button><button data-r="pw">${ICON.key}<span><b style="font-weight:500">Change password</b></span></button><button data-r="out">${ICON.logout}<span><b style="font-weight:500">Sign out</b><small>${esc(S.session?.user?.email||'')}</small></span></button>`,
+ m=>m.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{closeMenu();const r=b.dataset.r;if(r==='me')ACT.myProfile({dataset:{}});if(r==='edit')openMemberForm(me());if(r==='pw')changePassword();if(r==='st')openStatus();if(r==='pz')openPersonalise();if(r==='out')signOut();if(r==='tour')startTour(true);if(r==='cal'&&window.openCalMail)openCalMail();if(r==='light')location.href='light/'}))}
 const ACT={
  go:el=>go(el.dataset.route),createMenu:el=>openMenu?closeMenu():createMenu(el),moreMenu:el=>openMenu?closeMenu():moreMenu(el),meMenu:el=>openMenu?closeMenu():meMenu(el),
  homeView:el=>{S.ui.homeView=el.dataset.v;store.set('homeView',el.dataset.v);render()},
@@ -6443,7 +6458,8 @@ function startLive(){startPresence();
  if(!refreshOn){refreshOn=true;setInterval(()=>{if(document.visibilityState==='visible'&&S.loaded){reload(['tasks','events','activity','notices','reminders']);}},120000)}}
 async function afterLogin(){S.loaded=false;shellBuilt=false;buildShell();render();
  const h=location.hash.slice(1);if(ROUTES.some(x=>x[0]===h))S.route=h;S.ui.homeView=store.get('homeView','me');
- try{await loadAll()}catch(e){$('#view').innerHTML=`<div class="card pad empty"><b>Couldn't load ${esc(CONFIG.appName)}</b>${esc(errMsg(e))}<div style="margin-top:12px"><button class="btn pri" onclick="location.reload()">Try again</button></div></div>`;return}
+ try{S.rights=await BE.rpc('hub_my_rights')}catch{S.rights=null}
+  try{await loadAll()}catch(e){$('#view').innerHTML=`<div class="card pad empty"><b>Couldn't load ${esc(CONFIG.appName)}</b>${esc(errMsg(e))}<div style="margin-top:12px"><button class="btn pri" onclick="location.reload()">Try again</button></div></div>`;return}
  if(!me()){renderUnlinked();shellBuilt=false;return}
  applyTheme(pref('theme',store.get('lastTheme','ekatra')));store.set('lastName',callMe());shellBuilt=false;render();
  if(me().mustChangePassword){renderForceChange();shellBuilt=false;return}
@@ -6983,8 +6999,8 @@ const TIER_NAV={
  hod:[[null,['home','checkin']],['Centre',['batches','insights','initiatives']],['Team',['people','teams','calendar','tasks','docs']]]};
 const TIER_NAME={hod:'HoD',manager:'Coordinator',member:'Member'};
 const hubOf=r=>{for(const [h,rs] of Object.entries(HUBS))if(rs.includes(r))return h;return r};
-function realTier(){if(!me())return 'member';if(isHod())return 'hod';if(isLeadAny()||S.batches.some(b=>b.coordinatorId===myId()))return 'manager';return 'member'}
-function ekTier(){const v=store.get('tierView','');return v&&TIER_NAV[v]?v:realTier()}
+function realTier(){if(!me())return 'member';if(isHod())return 'hod';if(S.teams.some(t=>t.leadId===myId())||S.batches.some(b=>b.coordinatorId===myId()))return 'manager';return 'member'}
+function ekTier(){const v=isSuperAdmin()?store.get('tierView',''):'';return v&&TIER_NAV[v]?v:realTier()}
 const routeLabel=k=>(typeof NAV_LABEL!=='undefined'&&NAV_LABEL[k])||(ROUTES.find(r=>r[0]===k)||[])[1]||k;
 /* sidebar: the tier's hubs only; the hub lights up for any of its pages */
 {const _rn=renderNav;renderNav=function(){const t=ekTier();NAV_GROUPS.splice(0,NAV_GROUPS.length,...TIER_NAV[t].map(([g,ks])=>[g,[...ks]]));_rn();
@@ -7001,8 +7017,8 @@ Object.assign(ACT,{tierView:el=>{const v=el.dataset.v;store.set('tierView',v===r
  const run=()=>{const v=document.getElementById('view');if(!v)return;const r=S.route;
   v.querySelectorAll('.pg-stats').forEach(ps=>{if(ps.dataset.z)return;ps.dataset.z='1';const vs=[...ps.querySelectorAll('.kpi .v')].map(x=>x.textContent.trim());if(vs.length&&vs.every(x=>x==='0'||x==='—')){ps.classList.add('pg-stats-zero')}});
   /* the view switch on Home */
-  if(r==='home'&&!v.querySelector('.tier-sw')){const hero=v.firstElementChild;if(hero){const t=ekTier(),rt=realTier();const d=document.createElement('div');d.className='tier-sw';
-   d.innerHTML=`<span class="tier-l">Viewing as</span><div class="toggle">${['member','manager','hod'].map(k=>`<button type="button" class="${k===t?'on':''}" data-act="tierView" data-v="${k}" title="${k===rt?'Your own view':'Preview what a '+TIER_NAME[k]+' sees'}">${TIER_NAME[k]}${k===rt?' <i class="tier-you">you</i>':''}</button>`).join('')}</div>`;
+  if(r==='home'&&isSuperAdmin()&&!v.querySelector('.tier-sw')){const hero=v.firstElementChild;if(hero){const t=ekTier(),rt=realTier();const d=document.createElement('div');d.className='tier-sw';
+   d.innerHTML=`<span class="tier-l" title="Shows another layout only. Nobody's rights change.">Preview layout</span><div class="toggle">${['member','manager','hod'].map(k=>`<button type="button" class="${k===t?'on':''}" data-act="tierView" data-v="${k}" title="${k===rt?'Your own view':'Preview what a '+TIER_NAME[k]+' sees'}">${TIER_NAME[k]}${k===rt?' <i class="tier-you">you</i>':''}</button>`).join('')}</div>`;
    hero.after(d)}}
   /* Home: an empty "Do next" celebrates instead of leaving a hole */
   v.querySelectorAll('.donext').forEach(c=>{const kids=[...c.children].filter(x=>!x.matches('h3'));if(kids.length===1&&kids[0].matches('.empty')&&!c.querySelector('.dn-clear')){kids[0].outerHTML=`<div class="dn-clear"><div class="dn-lot" aria-hidden="true"></div><div><b>Nothing is waiting on you</b><span>Your tasks are done or not due yet. Use the quiet time to plan ahead.</span><div class="dn-act"><button class="btn sm pri" data-act="go" data-route="initiatives">Plan a step on an initiative</button><button class="btn sm" data-act="newReminder">Add a reminder</button></div></div></div>`;
@@ -7181,6 +7197,8 @@ openCommand=openPalette;EK12.openPalette=openPalette;
 /* =================== NOTIFICATION CENTRE =================== */
 function notifItems(){const id=myId();if(!id)return[];const t=today(),now=Date.now();const out=[];const snooze=store.get('n12snooze',{});
  const push=o=>{if(snooze[o.key]&&snooze[o.key]>t)return;out.push(o)};
+ /* B1: reminders written by the server (ladder, nudges) */
+ for(const n of(S.inbox||[]))push({key:'ib|'+n.id,grp:'need',ic:n.kind==='blocked'?'blocked':n.kind==='nudge'?'mention':'late',t:n.text,s:n.why||'',act:n.refTable==='checklist'?'openChk':n.refTable==='withdrawals'?'admOpen':n.refTable==='exam_steps'?'examOpen':'openTask',id:n.refId,at:+n.at||now});
  for(const i of(typeof forYou==='function'?forYou():[]))push({key:'fy|'+i.key,grp:'need',ic:i.icon==='⏳'?'review':i.icon==='🚧'?'blocked':'mention',t:i.t,s:i.s,act:i.act,id:i.id,at:now});
  for(const x of S.tasks){if(x.status==='done'||!(x.assigneeIds||[]).includes(id)&&x.ownerId!==id)continue;
   if(isOverdue(x))push({key:'od|'+x.id+'|'+x.due,grp:'due',ic:'late',t:x.title,s:`Overdue since ${fmtDay(x.due)} · ${teamOf(x.teamId)?.name||''}`,act:'openTask',id:x.id,task:x.id,at:parseYmd(x.due).getTime()});
@@ -7207,7 +7225,8 @@ function openNotif(){if(npanel){npanel.close();return}closeMenu();const btn=$('#
   <div class="np-list">${rows||`<div class="np-empty"><div class="np-lot" aria-hidden="true"></div><b>You're all caught up</b><span>New reviews, deadlines and mentions will land here.</span></div>`}</div>
   <label class="np-f"><input type="checkbox" id="np12dn" ${store.get('desktopNotif',false)?'checked':''}> Desktop pop-ups while ${esc(CONFIG.appName)} is open</label>`;
   const lb=el.querySelector('.np-lot');if(lb&&window.ekLottie)ekLottie.play(lb,ekLottie.emptyAnim((getComputedStyle(document.documentElement).getPropertyValue('--a400-rgb').trim()||'96,165,250').split(',').map(n=>+n/255)),true)};
- const markSeen=keys=>{const s=store.get('n12seen',{});keys.forEach(k=>s[k]=1);store.set('n12seen',s);renderBell()};
+ const markSeen=keys=>{const s=store.get('n12seen',{});keys.forEach(k=>s[k]=1);store.set('n12seen',s);renderBell();
+  const ib=keys.filter(k=>String(k).startsWith('ib|')).map(k=>k.slice(3));if(ib.length&&typeof BE.rpc==='function')BE.rpc('hub_inbox_read',{p_ids:ib}).catch(()=>{})};
  el.addEventListener('click',async e=>{const b=e.target.closest('button,[data-go]');if(!b)return;e.stopPropagation();
   if(b.dataset.tab){ntab=b.dataset.tab;draw();return}
   if(b.hasAttribute('data-all')){markSeen(notifItems().map(o=>o.key));if(typeof markFYSeen==='function')markFYSeen();draw();return}
@@ -7339,7 +7358,7 @@ let feedF='all',feedAll=false,focusAll=false;
 function feed(){const f=feedF;const a=S.activity.filter(x=>f==='all'||(f==='task'?x.kind==='task':f==='batch'?['batch','event','part'].includes(x.kind):f==='people'?['team','member','help','win'].includes(x.kind):true)).slice(0,feedAll?40:6);
  const grp=x=>{const d=ymd(new Date(+x.at||0));return d===today()?'Today':d===addDays(today(),-1)?'Yesterday':d>=addDays(today(),-6)?'This week':'Earlier'};let g='';
  return `<div class="fd12-h"><b>Activity</b><span class="fd12-live" title="Updates live"><i></i>Live</span></div><div class="fd12-f" role="tablist">${[['all','All'],['task','Tasks'],['batch','Batches'],['people','People']].map(([k,l])=>`<button type="button" role="tab" aria-selected="${f===k}" class="${f===k?'on':''}" data-act="h12feed" data-v="${k}">${l}</button>`).join('')}</div>
- <div class="fd12-l">${a.length?a.map((x,i)=>{const gg=grp(x);const hd=gg!==g?`<div class="fd12-g">${gg}</div>`:'';g=gg;const m=memberOf(x.by);return hd+`<div class="fd12-i" style="--i:${i}"><span class="fd12-av">${m?avatar(m,'sm'):`<span class="av sm" style="--c:${hashCol(x.by||'x')}">${esc(initials(x.byName||'?'))}</span>`}<i class="fd12-k">${AK[x.kind]||AK.info}</i></span><div class="fd12-m"><div>${m?personLink(m):`<b>${esc(x.byName||'Someone')}</b>`} ${esc(x.text)}</div><span class="muted xs">${ago(+x.at||0)}</span></div></div>`}).join(''):'<div class="empty small">Nothing yet. Updates from colleagues appear here as they happen.</div>'}</div>
+ <div class="fd12-l">${a.length?a.map((x,i)=>{const gg=grp(x);const hd=gg!==g?`<div class="fd12-g">${gg}</div>`:'';g=gg;const m=memberOf(x.by);return hd+`<div class="fd12-i" style="--i:${i}"><span class="fd12-av">${m?avatar(m,'sm'):`<span class="av sm" style="--c:${hashCol(x.by||'x')}">${esc(initials(x.byName||'?'))}</span>`}<i class="fd12-k">${AK[x.kind]||AK.info}</i></span><div class="fd12-m"><div>${m?personLink(m):`<b>${esc(x.byName||'Someone')}</b>`} ${esc(x.text)}</div><span class="muted xs">${ago(+x.at||0)}</span></div></div>`}).join(''):'<div class="empty small">Nothing yet. Changes on work you are part of appear here.</div>'}</div>
  ${!feedAll&&S.activity.length>6?'<button type="button" class="btn sm ghost fd12-all" data-act="h12feedmore">Show more</button>':'<button type="button" class="btn sm ghost fd12-all" data-act="go" data-route="timeline">Full timeline →</button>'}`}
 /* ---------- the page ---------- */
 viewHome=function(){const m=me();const t=tier();const hr=new Date().getHours();const greet=hr<5?'Working late':hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
@@ -7974,7 +7993,7 @@ function tRoles(){const by=r=>S.members.filter(m=>m.role===r).sort(byName);const
  <div class="card adm-tbl-wrap" style="margin-top:16px"><table class="table adm-tbl adm-perm"><thead><tr><th>What they can do</th><th>Admin</th><th>Team head</th><th>Member</th></tr></thead><tbody>${PERMS.map(([l,a,b,c])=>`<tr><td>${l}</td><td>${cell(a)}</td><td>${cell(b)}</td><td>${cell(c)}</td></tr>`).join('')}</tbody></table></div>
  <div class="xs muted" style="margin-top:8px">These rules are enforced by the database, not only hidden on screen. Change someone's role on the People & access tab or from their row menu.</div>
  <div class="grid halves" style="margin-top:16px"><div class="card pad"><h3>Calendar owners</h3><div class="small muted" style="margin-bottom:10px">Event types that only their owners can add or edit (for example, Emerging Tech Seminar).</div><button class="btn" data-act="evOwners">Manage calendar owners</button></div>
- <div class="card pad"><h3>Preview other views</h3><div class="small muted" style="margin-bottom:10px">See Ekatra the way a member, coordinator or HoD sees it. Use “Viewing as” on Home.</div><button class="btn" data-act="go" data-route="home">Go to Home</button></div></div>`}
+ <div class="card pad"><h3>Preview other views</h3><div class="small muted" style="margin-bottom:10px">Super admin only: “Preview layout” on Home shows the member, coordinator or HoD layout. It does not change anyone's rights.</div><button class="btn" data-act="go" data-route="home">Go to Home</button></div></div>`}
 
 /* ---------- Audit log ---------- */
 /* Phase 0.5: rows from hub_audit are written by the database itself (triggers), so they can't be faked from a browser. */
@@ -9523,5 +9542,467 @@ document.addEventListener('keydown',e=>{if(e.altKey&&e.key==='ArrowLeft'&&S.load
 if(typeof S!=='undefined'&&S.loaded&&me()){try{renderNav();render()}catch(e){console.warn(e)}}
 })();
 
+</script>
+<style>
+/* ===== B1 · one-minute brief (18 Dec 2026) ===== */
+.brief1{margin-bottom:16px}
+.brief1 .b1-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brief1 .b1-h h2{font-size:18px;margin:0}
+.brief1 .b1-h .sp{flex:1}
+.brief1 .b1-sum{margin:6px 0 0;color:var(--muted,#555);font-size:14px}
+.brief1 .b1-sec{margin-top:14px}
+.brief1 .b1-sec h4{margin:0 0 4px;font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted,#555)}
+.brief1 .b1-li{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line,rgba(0,0,0,.08))}
+.brief1 .b1-li:first-of-type{border-top:0}
+.brief1 .b1-dot{flex:none;width:10px;height:10px;border-radius:50%;background:#16a34a}
+.brief1 .b1-dot.r{background:#dc2626}.brief1 .b1-dot.a{background:#d97706}.brief1 .b1-dot.b{background:var(--a600,#1A4FA0)}
+.brief1 .b1-t{flex:1;min-width:0}
+.brief1 .b1-t b{display:block;font-weight:600;overflow-wrap:anywhere}
+.brief1 .b1-t span{display:block;font-size:13.5px;color:var(--muted,#555)}
+.brief1 .b1-a{display:flex;gap:6px;flex:none}
+.brief1 .b1-none{padding:6px 0;color:var(--muted,#555)}
+.brief1 .b1-season{margin:8px 0 0;font-size:13.5px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.brief1 .b1-season .chip{background:var(--a50,#eef3fb);color:var(--a700,#163f80);border-radius:999px;padding:3px 10px;font-weight:600}
+.brief1 .b1-dot.s{background:#7c3aed}
+.brief1 .b1-intk{margin-top:10px;padding:10px;border:1px solid var(--line,rgba(0,0,0,.12));border-radius:10px}
+.brief1 .b1-intk .row{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:8px;align-items:end;margin-bottom:8px}
+.brief1 .b1-intk label{font-size:12.5px;color:var(--muted,#555);display:block}
+.brief1 .b1-intk input{width:100%}
+@media (max-width:560px){.brief1 .b1-li{flex-wrap:wrap}.brief1 .b1-a{width:100%;justify-content:flex-end}.brief1 .b1-intk .row{grid-template-columns:1fr 1fr}}
+</style>
+<script>
+/* ===== B1 · one-minute brief + server reminders (18 Dec 2026) =====
+   Reads hub_brief() and hub_my_inbox() (supabase/2026-12-18_brief_ladder.sql). If that file is not run yet,
+   both calls fail quietly and the page looks as before. */
+(function(){
+ const B={brief:null,at:0,busy:false,sug:[],season:[],maySet:false,editIntakes:false};
+ const SGDO={task:'Make task',nudge:'Nudge',open:'Open'};
+ const SGOPEN={tasks:'openTask',events:'openEvent',batches:'openBatch',admissions:'admOpen',withdrawals:'admOpen'};
+ const TITLE={centre:'The centre in one minute',team:'Your team in one minute',me:'Your day in one minute'};
+ const ACTOF={tasks:'openTask',checklist:'openChk',batches:'openBatch',events:'openEvent'};
+ function line(o,dot){const act=ACTOF[o.table]||'';
+  const open=act?`<button type="button" class="btn sm" data-act="${act}" data-id="${esc(o.id)}">Open</button>`:'';
+  const nudge=o.act==='nudge'&&o.table==='tasks'&&o.ownerId!==myId()?`<button type="button" class="btn sm pri" data-b1nudge="${esc(o.id)}">Nudge</button>`:'';
+  const review=o.act==='review'?`<button type="button" class="btn sm pri" data-act="openTask" data-id="${esc(o.id)}">Review</button>`:'';
+  const when=o.date?`${esc(fmtDay(o.date))} · `:'';
+  return `<div class="b1-li"><span class="b1-dot ${dot}" aria-hidden="true"></span><div class="b1-t"><b>${esc(o.text||'')}</b><span>${when}${esc(o.why||'')}</span></div><div class="b1-a">${review||nudge}${review?'':open}</div></div>`}
+ function sec(title,items,dot,empty){if(!items||!items.length)return empty?`<div class="b1-sec"><h4>${title}</h4><div class="b1-none">${empty}</div></div>`:'';
+  return `<div class="b1-sec"><h4>${title} (${items.length})</h4>${items.slice(0,5).map(o=>line(o,typeof dot==='function'?dot(o):dot)).join('')}</div>`}
+ function summary(b){const d=b.decide.length,a=b.attention.length;
+  if(!d&&!a)return 'Nothing needs you today.';
+  return [d?`${d} waiting for your decision`:'',a?`${a} need${a===1?'s':''} attention`:''].filter(Boolean).join(' · ')+'.'}
+ function html(b){const late=o=>(+o.late||0)>=7?'r':'a';
+  return `<div class="b1-h"><h2>${TITLE[b.scope]||TITLE.me}</h2><span class="sp"></span>${'speechSynthesis' in window?'<button type="button" class="btn sm" data-b1listen>Listen</button>':''}</div>
+  <p class="b1-sum">${esc(fmtLong(b.today))} · ${esc(summary(b))}</p>${seasonHtml()}
+  ${sec('Needs your decision',b.decide,'b')}${sec('Needs attention',b.attention,late,b.decide.length?'':'Nothing is late or blocked.')}
+  ${sugSec()}${sec('Going well',(b.good||[]).map(g=>({text:g.text})),'')}${sec('Coming up this week',b.coming,'b')}`}
+ function sugLine(o){const a=o.action||{};let main='';
+  if(a.kind==='task'||a.kind==='nudge')main=`<button type="button" class="btn sm pri" data-b2do="${esc(o.id)}">${SGDO[a.kind]}</button>`;
+  else if(a.kind==='open'&&SGOPEN[a.table])main=`<button type="button" class="btn sm" data-act="${SGOPEN[a.table]}" data-id="${esc(a.id)}">Open</button>`;
+  return `<div class="b1-li"><span class="b1-dot s" aria-hidden="true"></span><div class="b1-t"><b>${esc(o.text||'')}</b><span>${esc(o.why||'')}</span></div><div class="b1-a">${main}<button type="button" class="btn sm" data-b2dismiss="${esc(o.id)}">Dismiss</button><button type="button" class="btn sm ghost" data-b2nfm="${esc(o.id)}" title="Stop suggestions of this kind after 3 times">Not for me</button></div></div>`}
+ function sugSec(){if(!B.sug.length)return '';return `<div class="b1-sec"><h4>Suggested for you (${B.sug.length})</h4>${B.sug.map(sugLine).join('')}</div>`}
+ function seasonHtml(){const bits=B.season.map(i=>{const p=[];
+   if(i.ccatIn!=null&&i.ccatIn>=0)p.push(i.ccatIn===0?'CCAT today':`CCAT in ${i.ccatIn} day${i.ccatIn===1?'':'s'}`);
+   if(i.startIn!=null)p.push(i.startIn>0?`starts in ${i.startIn} day${i.startIn===1?'':'s'}`:i.startIn===0?'starts today':`running, day ${1-i.startIn}`);
+   return `<span class="chip">${esc(i.name)}${p.length?': '+esc(p.join(' · ')):''}</span>`});
+  const btn=B.maySet?`<button type="button" class="btn sm ghost" data-b2intakes>${B.editIntakes?'Close':'Intake dates'}</button>`:'';
+  if(!bits.length&&!btn)return '';
+  return `<div class="b1-season">${bits.join('')}${btn}</div>${B.editIntakes?intakeForm():''}`}
+ function intakeForm(){const rows=[...B.season,{id:'',name:'',ccatDate:'',batchStart:''}];
+  return `<div class="b1-intk"><p style="margin:0 0 8px;font-size:13.5px">The dates each intake turns on. Ekatra uses them to suggest the campaign (45 days before CCAT) and joining work (30 days before the batch starts).</p>${rows.map(i=>`<div class="row" data-b2row="${esc(i.id)}"><div><label>Intake</label><input class="in" data-f="name" value="${esc(i.name)}" placeholder="e.g. Feb 2027" aria-label="Intake name"></div><div><label>CCAT date</label><input class="in" type="date" data-f="ccatDate" value="${esc(i.ccatDate||'')}" aria-label="CCAT date"></div><div><label>Batch starts</label><input class="in" type="date" data-f="batchStart" value="${esc(i.batchStart||'')}" aria-label="Batch start date"></div><div><button type="button" class="btn sm pri" data-b2save>${i.id?'Save':'Add'}</button></div></div>`).join('')}</div>`}
+ function paint(){const v=document.getElementById('view');if(!v)return;let el=v.querySelector(':scope > .brief1');
+  if(S.route!=='home'||!B.brief){if(el)el.remove();return}
+  const h=html(B.brief);if(!el){el=document.createElement('section');el.className='card pad brief1';el.setAttribute('aria-label',TITLE[B.brief.scope]||'Brief');v.prepend(el)}
+  if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h}}
+ async function load(force){if(!S.loaded||!me()||B.busy||typeof BE.rpc!=='function')return;if(!force&&Date.now()-B.at<5*60e3)return;B.busy=true;
+  try{const [b,ib]=await Promise.all([BE.rpc('hub_brief'),BE.rpc('hub_my_inbox')]);B.brief=b&&b.scope?b:null;S.inbox=Array.isArray(ib)?ib:[];
+   /* read on another device = read here */
+   const seen=store.get('n12seen',{});let ch=false;for(const n of S.inbox)if(n.readAt&&!seen['ib|'+n.id]){seen['ib|'+n.id]=1;ch=true}if(ch)store.set('n12seen',seen)}
+  catch(e){B.brief=null;S.inbox=S.inbox||[]}
+  try{const [sg,se,ms]=await Promise.all([BE.rpc('hub_my_suggestions'),BE.rpc('hub_season'),BE.rpc('hub_may_set_intakes')]);
+   B.sug=Array.isArray(sg)?sg:[];B.season=Array.isArray(se)?se:[];B.maySet=ms===true}catch(e){B.sug=[];B.season=[];B.maySet=false}
+  finally{B.at=Date.now();B.busy=false}
+  paint();if(typeof renderBell==='function')renderBell()}
+ EK12.loadBrief=load;
+ new MutationObserver(()=>{if(S.route==='home'&&B.brief&&!document.querySelector('#view > .brief1'))paint()}).observe(document.body,{childList:true,subtree:true});
+ setInterval(()=>load(false),30e3);
+ /* first load right after sign-in */
+ (function wait(){if(S.loaded&&me())load(true);else setTimeout(wait,800)})();
+ document.addEventListener('click',async e=>{
+  const n=e.target.closest('[data-b1nudge]');
+  if(n){e.preventDefault();n.disabled=true;
+   try{const c=await BE.rpc('hub_nudge',{p_task:n.dataset.b1nudge,p_note:''});const x=S.tasks.find(t=>t.id===n.dataset.b1nudge);
+    const who=memberOf(x&&(x.ownerId||(x.assigneeIds||[])[0]));toast(c?`Reminder sent${who?' to '+shortName(who.name):''}`:'Already reminded today')}
+   catch(err){toast(errMsg(err),'error');n.disabled=false}return}
+  const sg=e.target.closest('[data-b2do],[data-b2dismiss],[data-b2nfm]');
+  if(sg){e.preventDefault();sg.disabled=true;const id=sg.dataset.b2do||sg.dataset.b2dismiss||sg.dataset.b2nfm;
+   const choice=sg.dataset.b2do?'do':sg.dataset.b2dismiss?'dismiss':'not_for_me';const o=B.sug.find(x=>x.id===id);
+   try{const r=await BE.rpc('hub_act_suggestion',{p_id:id,p_choice:choice});B.sug=B.sug.filter(x=>x.id!==id);
+    if(choice==='do'&&o&&o.action.kind==='task'){toast('Task created: '+o.action.title);if(typeof reload==='function')await reload('tasks');if(r&&r.taskId&&ACT.openTask)setTimeout(()=>ACT.openTask({dataset:{id:r.taskId}}),50)}
+    else if(choice==='do')toast('Reminder sent');else toast(choice==='dismiss'?'Dismissed. It will not come back.':'Noted. Three of these and this kind stops.');
+    paint()}catch(err){toast(errMsg(err),'error');sg.disabled=false}return}
+  if(e.target.closest('[data-b2intakes]')){B.editIntakes=!B.editIntakes;paint();return}
+  const sv=e.target.closest('[data-b2save]');
+  if(sv){const row=sv.closest('[data-b2row]');const p={id:row.dataset.b2row};row.querySelectorAll('[data-f]').forEach(i=>p[i.dataset.f]=i.value.trim());
+   if(!p.name){toast('Give the intake a name, e.g. Feb 2027.','error');return}sv.disabled=true;
+   try{await BE.rpc('hub_save_intake',{p});toast('Intake dates saved');B.season=await BE.rpc('hub_season')||[];paint()}catch(err){toast(errMsg(err),'error');sv.disabled=false}return}
+  if(e.target.closest('[data-b1listen]')&&B.brief){const b=B.brief;speechSynthesis.cancel();
+   const say=[TITLE[b.scope]||'',summary(b),...b.decide.slice(0,5).map(o=>'Decision: '+o.text),...b.attention.slice(0,5).map(o=>o.text+', '+(o.why||'')),...(b.coming||[]).slice(0,3).map(o=>'Coming up: '+o.text),...B.sug.slice(0,3).map(o=>'Suggestion: '+o.text)].join('. ');
+   const u=new SpeechSynthesisUtterance(say);u.lang='en-IN';u.rate=.95;speechSynthesis.speak(u)}});
+})();
+</script>
+
+<style>
+/* ===== N2 · admissions, withdrawals, Season board (18 Dec 2026) ===== */
+.n2 .n2-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.n2 .n2-row .sp{flex:1}
+.n2 .n2-note{color:var(--muted,#555);font-size:13.5px;margin:4px 0 12px}
+.n2 .n2-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-bottom:16px}
+.n2 .n2-ph{display:grid;grid-template-columns:110px 1fr auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line,rgba(0,0,0,.08));font-size:14px}
+.n2 .n2-ph:first-of-type{border-top:0}
+.n2 .n2-ph.now{background:color-mix(in srgb,var(--p,#1A4FA0) 8%,transparent);border-radius:8px;padding-left:6px}
+.n2 .n2-ph .w{color:var(--muted,#555);font-size:13px;text-align:right;white-space:nowrap}
+.n2 table.table td,.n2 table.table th{padding:6px 8px;text-align:right;white-space:nowrap}
+.n2 table.table td:first-child,.n2 table.table th:first-child{text-align:left}
+.n2 table.table input{width:76px;text-align:right}
+.n2 .n2heat{display:inline-block;min-width:30px;padding:3px 6px;border-radius:6px;font-weight:600;text-align:center}
+.n2 .wd{border:1px solid var(--line,rgba(0,0,0,.1));border-radius:12px;padding:12px;margin-bottom:10px}
+.n2 .wd.closed{opacity:.75}
+.n2 .wd-h{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.n2 .wd-h b{font-size:15px}
+.n2 .wd-meta{color:var(--muted,#555);font-size:13.5px;margin-top:4px}
+.n2 .wd-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.n2 .wd-hist{margin:8px 0 0;padding-left:18px;font-size:13px;color:var(--muted,#555)}
+.n2 .st{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:#e2e8f0;color:#334155}
+.n2 .st.requested{background:#fef3c7;color:#92400e}.n2 .st.docs_ok,.n2 .st.refund_done{background:#dbeafe;color:#1e40af}
+.n2 .st.seat_released{background:#dcfce7;color:#166534}.n2 .st.rejected,.n2 .st.cancelled{background:#f1f5f9;color:#475569}
+.n2 .rd{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:14px}
+.n2 .rd label{display:block;font-size:12.5px;color:var(--muted,#555);margin-top:4px}
+.n2 .rd input{width:100%}
+.n2-form label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+.n2-form select,.n2-form input,.n2-form textarea{width:100%}
+</style>
+<script>
+/* ===== N2 · admissions, counselling rounds, withdrawals and the Season board (18 Dec 2026) =====
+   Reads hub_admissions_rights(), hub_admissions_data() and hub_season_board() (supabase/2026-12-18_admissions.sql).
+   Counts only: no student names. If that file is not run yet the page item stays hidden. */
+(function(){
+'use strict';
+const A={rights:null,data:null,board:null,at:0,busy:false,tab:'',intake:'',round:1,wf:'open'};
+const COURSES=['PG-DAC','PG-DAI','PG-DBDA','PG-DESD','PG-DHPCSA','PG-DITISS','PG-DVLSI'];
+const REASONS=['Got a job','Another admission','Personal or medical','Fee','Other'];
+const ST={requested:'Requested',docs_ok:'Documents checked',refund_done:'Refund done',seat_released:'Seat released',rejected:'Not accepted',cancelled:'Taken back'};
+const NEXT={requested:[['docs_ok','Documents checked'],['rejected','Not accepted']],docs_ok:[['refund_done','Refund done'],['seat_released','Seat released'],['rejected','Not accepted']],refund_done:[['seat_released','Seat released']]};
+
+ICON.admissions=sv('<path d="M4 4h16v16H4z"/><path d="M4 9h16M9 4v16"/><path d="M13 13l2 2 3-3"/>');
+try{ROUTES.push(['admissions','Admissions']);HUBS.admissions=['admissions'];HUB_LABEL.admissions='Admissions';NAV_LABEL.admissions='Admissions';
+ ROUTE_META.admissions='Both intakes side by side, counselling numbers per course and round, and withdrawal requests.'}catch{}
+try{for(const t of Object.values(TIER_NAV)){const g=t.find(([,ks])=>ks.includes('batches'));if(g&&!g[1].includes('admissions'))g[1].splice(g[1].indexOf('batches')+1,0,'admissions')}}catch{}
+/* the item shows only for people who may read admissions */
+{const _rn=renderNav;renderNav=function(){_rn();if(!(A.rights&&A.rights.read))document.querySelectorAll('#nav [data-route="admissions"]').forEach(b=>b.remove())}}
+
+const n0=v=>Math.max(0,+v||0);
+const intakes=()=>(A.data&&A.data.intakes)||[];
+const curIntake=()=>intakes().find(i=>i.id===A.intake)||intakes()[0]||null;
+const daysTo=s=>okDate(s)?daysBetween(today(),s):null;
+const inDays=n=>n==null?'':n===0?'today':n>0?`in ${n} day${n===1?'':'s'}`:`${-n} day${n===-1?'':'s'} ago`;
+const batchName=id=>((S.batches||[]).find(b=>b.id===id)||{}).name||'';
+const myBatches=()=>(S.batches||[]).filter(b=>A.rights&&A.rights.write||b.coordinatorId===myId());
+
+async function load(force){if(!S.loaded||!me()||A.busy||typeof BE.rpc!=='function')return;if(!force&&Date.now()-A.at<120e3)return;A.busy=true;
+ try{A.rights=await BE.rpc('hub_admissions_rights');
+  if(A.rights&&A.rights.read){const jobs=[BE.rpc('hub_admissions_data')];if(A.rights.season)jobs.push(BE.rpc('hub_season_board'));
+   const [d,b]=await Promise.all(jobs);A.data=d;A.board=b||null}}
+ catch(e){if(!A.rights)A.rights={read:false}}
+ finally{A.at=Date.now();A.busy=false}
+ renderNav();if(S.route==='admissions')render()}
+EK12.loadAdmissions=load;
+setInterval(()=>load(false),30e3);
+(function wait(){if(S.loaded&&me())load(true);else setTimeout(wait,900)})();
+
+/* ---------- Season board ---------- */
+function seasonHtml(){const b=A.board;if(!b)return '<div class="empty"><b>Loading…</b></div>';
+ const its=b.intakes||[];
+ let h=`<p class="n2-note">Both intakes side by side. Phases come from each intake's CCAT and batch-start dates and its counselling rounds.</p>`;
+ h+=its.length?`<div class="n2-cards">${its.map(i=>{const a=i.admitted||{};
+  return `<section class="card pad"><div class="n2-row"><h3 style="margin:0">${esc(i.name)}</h3><span class="sp"></span>${a.seats?`<span class="pill">${n0(a.feePaid)} of ${n0(a.seats)} seats paid</span>`:''}</div>
+   ${(i.phases||[]).map(p=>`<div class="n2-ph ${p.now?'now':''}"><b>${esc(p.name)}</b><span>${esc(fmtDate(p.from))}${p.to!==p.from?' – '+esc(fmtDate(p.to)):''} · ${esc(p.team)}</span><span class="w">${p.now?'now':inDays(daysTo(p.from))}</span></div>`).join('')||'<div class="n2-note">Set the CCAT and batch-start dates (Home → brief → Intake dates).</div>'}
+   ${(i.rounds||[]).length?`<div class="n2-note" style="margin:8px 0 0">${i.rounds.map(r=>`Round ${r.round}: fee by ${esc(fmtDate(r.feeDeadline)||'—')}`).join(' · ')}</div>`:''}
+  </section>`}).join('')}</div>`:`<div class="empty"><b>No intakes yet</b>The HoD or the E&T Admin head adds them from the brief on Home (Intake dates).</div>`;
+ const L=(b.load||[]).filter(t=>t.weeks.some(n=>n>0));
+ if(L.length){const max=Math.max(1,...L.flatMap(t=>t.weeks));
+  const heat=n=>{const a=n/max;return `<span class="n2heat" style="background:rgba(217,119,6,${(a*.55).toFixed(2)});color:${a>.6?'#fff':'inherit'}">${n||'·'}</span>`};
+  const wk=i=>{const d=addDays(today(),i*7);return esc(parseYmd(d).toLocaleDateString('en-IN',{day:'numeric',month:'short'}))};
+  h+=`<section class="card pad" style="margin-bottom:16px"><h3 style="margin:0 0 4px">Each team's load, next 8 weeks</h3><p class="n2-note">Open tasks and checklist items due each week. The crunch shows here before it arrives.</p>
+   <div style="overflow-x:auto"><table class="table"><thead><tr><th>Team</th>${[0,1,2,3,4,5,6,7].map(i=>`<th>${wk(i)}</th>`).join('')}</tr></thead>
+   <tbody>${L.map(t=>`<tr><td>${esc(t.team)}</td>${t.weeks.map(n=>`<td>${heat(n)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`}
+ const w=b.withdrawals||{};
+ h+=`<section class="card pad"><h3 style="margin:0 0 4px">Withdrawals</h3><p style="margin:0">${n0(w.open)} open · ${n0(w.thisMonth)} raised this month · ${n0(w.released)} seat${n0(w.released)===1?'':'s'} released this month</p></section>`;
+ return h}
+
+/* ---------- Numbers ---------- */
+function numbersHtml(){const i=curIntake();const W=A.rights.write;
+ if(!i)return `<div class="empty"><b>No intakes yet</b>${W?'Add one from the brief on Home (Intake dates).':'E&T Admin adds them.'}</div>`;
+ const rounds=(A.data.rounds||[]).filter(r=>r.intakeId===i.id);const R=k=>rounds.find(r=>r.round===k)||{};
+ let h=`<div class="n2-row"><label>Intake <select data-n2intake>${intakes().map(x=>`<option value="${esc(x.id)}" ${x.id===i.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
+  <span class="sp"></span>${[1,2,3].map(k=>`<button type="button" class="btn sm ${A.round===k?'pri':''}" data-n2round="${k}">Round ${k}</button>`).join('')}</div>`;
+ h+=`<div class="rd">${[1,2,3].map(k=>{const r=R(k);const f=(n,l)=>W?`<label>${l}<input type="date" data-rf="${n}" value="${esc(r[n]||'')}"></label>`:(r[n]?`<div>${l}: <b>${esc(fmtDate(r[n]))}</b></div>`:'');
+   return `<div class="card pad" data-n2rd="${k}"><b>Round ${k}</b>${f('allotmentDate','Allotment')}${f('feeDeadline','Fee deadline')}${f('reportingDate','Reporting')}${W?`<button type="button" class="btn sm" style="margin-top:8px" data-n2saveround>Save dates</button>`:''}${!W&&!r.allotmentDate&&!r.feeDeadline?'<div class="n2-note">Dates not set.</div>':''}</div>`}).join('')}</div>`;
+ const rows=(A.data.counts||[]).filter(c=>c.intakeId===i.id&&c.round===A.round);
+ const courses=[...new Set([...(A.data.counts||[]).filter(c=>c.intakeId===i.id).map(c=>c.course)])].sort();
+ const get=c=>rows.find(r=>r.course===c)||{course:c,seats:0,allotted:0,feePaid:0,joined:0,withdrawn:0};
+ const F=[['seats','Seats'],['allotted','Allotted'],['feePaid','Fee paid'],['joined','Joined'],['withdrawn','Withdrawn']];
+ const vac=r=>Math.max(0,n0(r.seats)-(n0(r.feePaid)-n0(r.withdrawn)));
+ const tot={};for(const c of courses){const r=get(c);for(const [k] of F)tot[k]=(tot[k]||0)+n0(r[k])}
+ h+=`<section class="card pad"><h3 style="margin:0 0 4px">${esc(i.name)} · round ${A.round}</h3><p class="n2-note">Counts only, no names. Vacant = seats − (fee paid − withdrawn).</p>
+  <div style="overflow-x:auto"><table class="table"><thead><tr><th>Course</th>${F.map(([,l])=>`<th>${l}</th>`).join('')}<th>Vacant</th>${W?'<th></th>':''}</tr></thead><tbody>
+  ${courses.map(c=>{const r=get(c);return `<tr data-n2c="${esc(c)}"><td><b>${esc(c)}</b></td>${F.map(([k])=>`<td>${W?`<input type="number" min="0" inputmode="numeric" data-cf="${k}" value="${n0(r[k])}" aria-label="${esc(c)} ${k}">`:n0(r[k])}</td>`).join('')}<td><b>${vac(r)}</b></td>${W?`<td><button type="button" class="btn sm pri" data-n2savec>Save</button></td>`:''}</tr>`}).join('')}
+  ${courses.length>1?`<tr><td><b>Total</b></td>${F.map(([k])=>`<td><b>${tot[k]||0}</b></td>`).join('')}<td><b>${Math.max(0,(tot.seats||0)-((tot.feePaid||0)-(tot.withdrawn||0)))}</b></td>${W?'<td></td>':''}</tr>`:''}
+  </tbody></table></div>
+  ${!courses.length?`<div class="n2-note">No numbers yet for this intake.</div>`:''}
+  ${W?`<div class="n2-row" style="margin-top:10px"><input list="n2courses" data-n2newc placeholder="Add a course, e.g. PG-DAI" aria-label="Course to add" style="max-width:240px"><datalist id="n2courses">${[...new Set([...COURSES,...(S.batches||[]).map(b=>b.course).filter(Boolean)])].map(c=>`<option value="${esc(c)}">`).join('')}</datalist><button type="button" class="btn sm" data-n2addc>Add course</button></div>`:''}
+ </section>`;
+ return h}
+
+/* ---------- Withdrawals ---------- */
+function wdHtml(){const all=(A.data.withdrawals||[]);const list=all.filter(w=>A.wf==='all'||(A.wf==='open'?!w.closedAt:!!w.closedAt));
+ let h=`<div class="n2-row">${[['open','Open',all.filter(w=>!w.closedAt).length],['closed','Closed',all.filter(w=>w.closedAt).length],['all','All',all.length]].map(([k,l,n])=>`<button type="button" class="btn sm ${A.wf===k?'pri':''}" data-n2wf="${k}">${l} (${n})</button>`).join('')}
+  <span class="sp"></span>${A.rights.raise?'<button type="button" class="btn pri" data-n2raise>+ Raise a withdrawal</button>':''}</div>
+  <p class="n2-note">Requested → documents checked → refund → seat released. The coordinator sees their own students' cases; E&T Admin, the HoD and the case owner move them on. No names: use the case number.</p>`;
+ if(!list.length)return h+`<div class="empty"><b>Nothing here</b>${A.wf==='open'?'No open withdrawal requests.':''}</div>`;
+ const W=A.rights.write;
+ return h+list.map(w=>{const mine=w.ownerId===myId();const nx=(W||mine)&&!w.closedAt?(NEXT[w.status]||[]):[];
+  const canCancel=!w.closedAt&&w.status==='requested'&&(w.raisedBy===myId()||W);const age=Math.floor((Date.now()-(+w.createdAt||0))/864e5);
+  return `<div class="wd ${w.closedAt?'closed':''}" id="wd-${esc(w.id)}"><div class="wd-h"><b>${esc(w.caseNo)}</b><span class="st ${esc(w.status)}">${esc(ST[w.status]||w.status)}</span><span>${esc(w.course)}${w.batchId&&batchName(w.batchId)?' · '+esc(batchName(w.batchId)):''}</span></div>
+   <div class="wd-meta">${esc(w.reason)} · raised by ${esc(w.raisedByName||'')} ${age?age+' day'+(age===1?'':'s')+' ago':'today'} · owner ${esc(w.ownerName||'—')}${w.refundAmount!=null?' · refund ₹'+esc(Number(w.refundAmount).toLocaleString('en-IN')):''}</div>
+   ${w.note?`<div style="margin-top:6px">${esc(w.note)}</div>`:''}
+   ${nx.length||canCancel?`<div class="wd-acts">${nx.map(([s,l])=>`<button type="button" class="btn sm ${s==='rejected'?'':'pri'}" data-n2step="${s}" data-id="${esc(w.id)}">${l}</button>`).join('')}${canCancel?`<button type="button" class="btn sm ghost" data-n2step="cancelled" data-id="${esc(w.id)}">Take back</button>`:''}</div>`:''}
+   <details><summary style="cursor:pointer;font-size:13px;margin-top:6px">History (${(w.history||[]).length})</summary><ol class="wd-hist">${(w.history||[]).map(x=>`<li>${esc(ST[x.status]||x.status)} · ${esc(x.byName||'')} · ${esc(new Date(+x.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}${x.refund!=null?' · ₹'+esc(x.refund):''}${x.note?' · '+esc(x.note):''}</li>`).join('')}</ol></details></div>`}).join('')}
+
+window.viewAdmissions=function(){
+ if(!A.rights){load(true);return `<div class="empty"><b>Loading…</b></div>`}
+ if(!A.rights.read)return `<div class="empty"><b>Admissions is for E&T Admin, team heads, coordinators and the HoD</b>Ask your team head if you need the numbers.</div>`;
+ if(!A.data)return `<div class="empty"><b>Loading…</b></div>`;
+ const tabs=[...(A.rights.season?[['season','Season board']]:[]),['numbers','Numbers'],['withdrawals','Withdrawals']];
+ if(!tabs.some(t=>t[0]===A.tab))A.tab=tabs[0][0];
+ const open=(A.data.withdrawals||[]).filter(w=>!w.closedAt).length;
+ return `<div class="n2"><div class="tabs" role="tablist" style="margin-bottom:14px">${tabs.map(([k,l])=>`<button role="tab" aria-selected="${A.tab===k}" class="${A.tab===k?'on':''}" data-n2tab="${k}">${l}${k==='withdrawals'&&open?`<span class="n">${open}</span>`:''}</button>`).join('')}</div>
+  ${A.tab==='season'?seasonHtml():A.tab==='numbers'?numbersHtml():wdHtml()}</div>`};
+
+/* open from a suggestion or the bell */
+ACT.admOpen=el=>{const id=el&&el.dataset?el.dataset.id:'';const w=(A.data&&A.data.withdrawals||[]).find(x=>x.id===id);
+ if(w){A.tab='withdrawals';A.wf=w.closedAt?'all':'open'}else if(id==='withdrawals'){A.tab='withdrawals';A.wf='open'}else{A.tab='numbers';if(id)A.intake=id}
+ go('admissions',true);load(true);if(w)setTimeout(()=>{const n=document.getElementById('wd-'+id);if(n)n.scrollIntoView({block:'center'})},250)};
+
+function raiseForm(){const bs=myBatches();const W=A.rights.write;
+ const body=`<div class="n2-form"><label for="n2b">Batch</label><select id="n2b">${W?'<option value="">No batch yet (choose the course)</option>':''}${bs.map(b=>`<option value="${esc(b.id)}">${esc(b.name)}${b.course?' · '+esc(b.course):''}</option>`).join('')}</select>
+  ${W?`<label for="n2c">Course (if no batch)</label><input id="n2c" list="n2courses2" placeholder="e.g. PG-DAI"><datalist id="n2courses2">${COURSES.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`:''}
+  <label for="n2i">Intake</label><select id="n2i"><option value="">—</option>${intakes().map(i=>`<option value="${esc(i.id)}">${esc(i.name)}</option>`).join('')}</select>
+  <label for="n2r">Reason</label><select id="n2r">${REASONS.map(r=>`<option>${esc(r)}</option>`).join('')}</select>
+  <label for="n2n">Note</label><textarea id="n2n" rows="3" maxlength="500" placeholder="What the student asked for and what papers came. No names: the case number is enough."></textarea></div>`;
+ const m=openModal({title:'Raise a withdrawal',body,foot:'<button class="btn" data-x>Cancel</button><button class="btn pri" data-n2go>Raise</button>'});
+ const root=m.el;root.querySelectorAll('[data-x]').forEach(b=>b.onclick=m.close);
+ root.addEventListener('click',async e=>{if(!e.target.closest('[data-n2go]'))return;const g=e.target.closest('[data-n2go]');g.disabled=true;
+  const p={batchId:root.querySelector('#n2b').value,course:(root.querySelector('#n2c')||{}).value||'',intakeId:root.querySelector('#n2i').value,reason:root.querySelector('#n2r').value,note:root.querySelector('#n2n').value.trim()};
+  try{const no=await BE.rpc('hub_raise_withdrawal',{p});toast(`Withdrawal ${no} raised. E&T Admin is told.`);m.close();A.tab='withdrawals';A.wf='open';await load(true)}
+  catch(err){toast(errMsg(err),'error');g.disabled=false}})}
+
+function stepForm(id,st){const w=(A.data.withdrawals||[]).find(x=>x.id===id);if(!w)return;
+ const body=`<div class="n2-form"><p style="margin:0">${esc(w.caseNo)} · ${esc(w.course)} → <b>${esc(ST[st])}</b></p>${st==='refund_done'?`<label for="n2amt">Refund amount (₹)</label><input id="n2amt" type="number" min="0" inputmode="numeric">`:''}<label for="n2sn">Note (optional)</label><textarea id="n2sn" rows="2" maxlength="500"></textarea></div>`;
+ const m=openModal({title:'Move the case on',body,foot:'<button class="btn" data-x>Cancel</button><button class="btn pri" data-n2ok>Save</button>'});
+ const root=m.el;root.querySelectorAll('[data-x]').forEach(b=>b.onclick=m.close);
+ root.addEventListener('click',async e=>{const g=e.target.closest('[data-n2ok]');if(!g)return;g.disabled=true;const amt=root.querySelector('#n2amt');
+  try{await BE.rpc('hub_withdrawal_step',{p_id:id,p_status:st,p_note:root.querySelector('#n2sn').value.trim(),p_refund:amt&&amt.value!==''?+amt.value:null});
+   toast(`${w.caseNo}: ${ST[st]}`);m.close();await load(true)}
+  catch(err){toast(errMsg(err),'error');g.disabled=false}})}
+
+document.addEventListener('change',e=>{const s=e.target.closest('[data-n2intake]');if(s){A.intake=s.value;render()}});
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('[data-n2tab]');if(t){A.tab=t.dataset.n2tab;render();return}
+ const r=e.target.closest('[data-n2round]');if(r){A.round=+r.dataset.n2round;render();return}
+ const f=e.target.closest('[data-n2wf]');if(f){A.wf=f.dataset.n2wf;render();return}
+ if(e.target.closest('[data-n2raise]')){raiseForm();return}
+ const st=e.target.closest('[data-n2step]');if(st){stepForm(st.dataset.id,st.dataset.n2step);return}
+ const sr=e.target.closest('[data-n2saveround]');
+ if(sr){const box=sr.closest('[data-n2rd]');const i=curIntake();const p={intakeId:i.id,round:+box.dataset.n2rd};box.querySelectorAll('[data-rf]').forEach(x=>p[x.dataset.rf]=x.value);
+  sr.disabled=true;try{await BE.rpc('hub_save_round',{p});toast(`Round ${p.round} dates saved`);await load(true)}catch(err){toast(errMsg(err),'error');sr.disabled=false}return}
+ const sc=e.target.closest('[data-n2savec]');
+ if(sc){const tr=sc.closest('[data-n2c]');const i=curIntake();const p={intakeId:i.id,round:A.round,course:tr.dataset.n2c};tr.querySelectorAll('[data-cf]').forEach(x=>p[x.dataset.cf]=n0(x.value));
+  sc.disabled=true;try{await BE.rpc('hub_save_counts',{p});toast(`${p.course}: round ${p.round} saved`);await load(true)}catch(err){toast(errMsg(err),'error');sc.disabled=false}return}
+ if(e.target.closest('[data-n2addc]')){const inp=document.querySelector('[data-n2newc]');const c=(inp&&inp.value||'').trim();if(!c){toast('Type the course first.','error');return}
+  const i=curIntake();try{await BE.rpc('hub_save_counts',{p:{intakeId:i.id,round:A.round,course:c}});toast(`${c} added`);await load(true)}catch(err){toast(errMsg(err),'error')}return}
+});
+})();
+</script>
+
+<style>
+/* ===== N3 · exams and my batches (18 Dec 2026) ===== */
+.n3 .n3-note{color:var(--muted,#555);font-size:13.5px;margin:4px 0 12px}
+.n3 .ex{margin-bottom:14px}
+.n3 .ex-h{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.n3 .ex-h h3{margin:0;font-size:16px}
+.n3 .ex-h .sp{flex:1}
+.n3 .ex-meta{color:var(--muted,#555);font-size:13.5px;margin-top:3px}
+.n3 .chain{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:12px}
+.n3 .stp{border:1px solid var(--line,rgba(0,0,0,.1));border-radius:10px;padding:10px;font-size:13.5px}
+.n3 .stp.done{background:color-mix(in srgb,#16a34a 8%,transparent);border-color:color-mix(in srgb,#16a34a 35%,transparent)}
+.n3 .stp.late{border-color:#dc2626}
+.n3 .stp b{display:block;font-size:14px}
+.n3 .stp .who{color:var(--muted,#555)}
+.n3 .stp .sd{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted,#555)}
+.n3 .stp .acts{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.n3 .rdy{margin-top:10px;font-size:13.5px}
+.n3 .rdy li{margin:2px 0}
+.n3 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:#94a3b8}
+.n3 .dot.done{background:#16a34a}.n3 .dot.late{background:#dc2626}.n3 .dot.doing{background:var(--a600,#1A4FA0)}
+.n3 .bt{margin-bottom:12px}
+.n3 .bt .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:14px}
+.n3 .bt .late li{margin:2px 0}
+</style>
+<script>
+/* ===== N3 · CMCE / CCEE preparation chain and "My batches" (18 Dec 2026) =====
+   Reads hub_exams_data() (supabase/2026-12-18_exams.sql). If that file is not run yet the page item stays hidden. */
+(function(){
+'use strict';
+const X={data:null,at:0,busy:false,tab:'',failed:false};
+ICON.exams=sv('<path d="M9 3h6l1 3H8z"/><rect x="5" y="6" width="14" height="15" rx="2"/><path d="M9 12l2 2 4-4M9 17h6"/>');
+try{ROUTES.push(['exams','Exams']);HUBS.exams=['exams'];HUB_LABEL.exams='Exams';NAV_LABEL.exams='Exams';
+ ROUTE_META.exams='CMCE and CCEE: who does what before each exam, and your batches at a glance.'}catch{}
+try{for(const t of Object.values(TIER_NAV)){const g=t.find(([,ks])=>ks.includes('batches'));if(g&&!g[1].includes('exams'))g[1].splice(g[1].indexOf('batches')+1,0,'exams')}}catch{}
+const has=()=>X.data&&((X.data.exams||[]).length||(X.data.batches||[]).length);
+{const _rn=renderNav;renderNav=function(){_rn();if(!has())document.querySelectorAll('#nav [data-route="exams"]').forEach(b=>b.remove())}}
+
+async function load(force){if(!S.loaded||!me()||X.busy||typeof BE.rpc!=='function')return;if(!force&&Date.now()-X.at<120e3)return;X.busy=true;
+ try{X.data=await BE.rpc('hub_exams_data');X.failed=false}catch(e){X.failed=true}finally{X.at=Date.now();X.busy=false}
+ renderNav();if(S.route==='exams')render()}
+EK12.loadExams=load;
+setInterval(()=>load(false),30e3);
+(function wait(){if(S.loaded&&me())load(true);else setTimeout(wait,950)})();
+
+const inDays=n=>n==null?'':n===0?'today':n>0?`in ${n} day${n===1?'':'s'}`:`${-n} day${n===-1?'':'s'} ago`;
+const isLate=s=>s.status==='todo'&&okDate(s.due)&&s.due<today();
+
+function exHtml(e){
+ const steps=e.steps||[];const open=steps.filter(s=>s.status==='todo').length;
+ const chain=steps.length?`<div class="chain">${steps.map(s=>`<div class="stp ${s.status==='done'?'done':isLate(s)?'late':''}">
+   <span class="sd">${s.side==='admin'?'E&T Admin':esc(e.team||'Course team')}</span><b>${esc(s.title.replace(/ · (CMCE|CCEE|Exam)$/,''))}</b>
+   <span class="who">${s.status==='done'?'Done'+(s.note?' · '+esc(s.note):''):s.status==='na'?'Not needed':`${esc(s.owner||'No owner')} · by ${esc(fmtDay(s.due))}${isLate(s)?' · late':''}`}</span>
+   ${s.mayTick?`<div class="acts">${s.status!=='done'?`<button type="button" class="btn sm pri" data-n3tick="${esc(s.id)}" data-key="${esc(s.key)}">Done</button>`:`<button type="button" class="btn sm ghost" data-n3undo="${esc(s.id)}">Undo</button>`}${s.status==='todo'?`<button type="button" class="btn sm ghost" data-n3na="${esc(s.id)}">Not needed</button>`:''}</div>`:''}
+  </div>`).join('')}</div>`
+  :(e.mayPlan?`<div class="n3-note" style="margin-top:10px">No plan yet. Start it to give the venue, faculty and question paper an owner and a date each.</div>`:`<div class="n3-note" style="margin-top:10px">No plan yet. The course team head, the batch coordinator or E&T Admin starts it.</div>`);
+ const rd=e.readiness||[];
+ const rdy=rd.length?`<details class="rdy"><summary style="cursor:pointer">Batch readiness for this ${esc(e.kind)} (${rd.filter(r=>r.status==='done'||r.status==='na').length}/${rd.length} done)</summary><ul style="margin:6px 0 0;padding-left:4px;list-style:none">${rd.map(r=>{const l=(r.status==='todo'||r.status==='doing')&&okDate(r.due)&&r.due<today();
+   return `<li><span class="dot ${r.status==='done'||r.status==='na'?'done':l?'late':r.status==='doing'?'doing':''}"></span>${esc(r.title)} · ${esc(r.team)} · ${esc(r.owner||'')}${okDate(r.due)?' · '+esc(fmtDay(r.due)):''}</li>`}).join('')}</ul></details>`:'';
+ return `<section class="card pad ex" id="ex-${esc(e.id)}"><div class="ex-h"><h3>${esc(e.title)}</h3><span class="pill">${esc(e.kind)}</span><span class="sp"></span>
+   ${steps.length?`<span class="pill">${open?open+' open':'All done'}</span>`:e.mayPlan?`<button type="button" class="btn sm pri" data-n3plan="${esc(e.id)}">Start the plan</button>`:''}</div>
+  <div class="ex-meta">${esc(fmtLong(e.date))}${e.endDate&&e.endDate!==e.date?' – '+esc(fmtDay(e.endDate)):''} · ${esc(inDays(e.in))}${e.batch?' · '+esc(e.batch):''}${e.team?' · '+esc(e.team):''} · venue: ${e.location?esc(e.location):'<b>not set</b>'}</div>
+  ${chain}${rdy}</section>`}
+
+function batchesHtml(){const bs=X.data.batches||[];
+ if(!bs.length)return `<div class="empty"><b>No batches for you here</b>Coordinators, the batch's team head and the HoD see their batches.</div>`;
+ return `<p class="n3-note">Everything about your batches across teams: late readiness items, the next exam and open withdrawals.</p>`+bs.map(b=>{const late=b.late||[];const n=late.reduce((a,l)=>a+(+l.n||0),0);const ne=b.nextExam;
+  return `<section class="card pad bt"><div class="ex-h"><h3>${esc(b.name)}</h3>${b.course?`<span class="pill">${esc(b.course)}</span>`:''}<span class="sp"></span><button type="button" class="btn sm" data-act="openBatch" data-id="${esc(b.id)}">Open batch</button></div>
+   <div class="ex-meta">${okDate(b.start)?esc(fmtDate(b.start)):''}${okDate(b.end)?' – '+esc(fmtDate(b.end)):''} · coordinator ${esc(b.coordinator||'—')}${b.students?' · '+esc(b.students)+' students':''}</div>
+   <div class="row"><span>Readiness <b>${+b.done||0}/${+b.total||0}</b></span><span>${n?`<b style="color:#dc2626">${n} late</b>`:'Nothing late'}</span>
+    ${ne?`<span>Next: <a href="#" data-n3goexam="${esc(ne.id)}">${esc(ne.title)}</a> ${esc(inDays(ne.in))}${ne.planned?` · ${+ne.stepsOpen||0} step${ne.stepsOpen==1?'':'s'} open`:' · <b>no plan yet</b>'}</span>`:''}
+    ${b.withdrawalsOpen?`<span><a href="#" data-n3wd="${esc(b.id)}">${b.withdrawalsOpen} withdrawal${b.withdrawalsOpen==1?'':'s'} open</a></span>`:''}</div>
+   ${late.length?`<ul class="late" style="margin:8px 0 0;padding-left:18px">${late.map(l=>`<li><b>${esc(l.team)}</b>: ${l.n} late, oldest ${l.oldest} day${l.oldest==1?'':'s'}${(l.items||[]).length?' — '+l.items.map(i=>esc(i.title)+(i.owner?' ('+esc(i.owner)+')':'')).join(', '):''}</li>`).join('')}</ul>`:''}
+  </section>`}).join('')}
+
+window.viewExams=function(){
+ if(!X.data){load(true);return `<div class="empty"><b>${X.failed?'Exams are not set up yet':'Loading…'}</b></div>`}
+ const ex=X.data.exams||[],bs=X.data.batches||[];
+ const tabs=[['exams','Upcoming exams',ex.filter(e=>e.in>=0).length],...(bs.length?[['batches','My batches',bs.length]]:[])];
+ if(!tabs.some(t=>t[0]===X.tab))X.tab=tabs[0][0];
+ const body=X.tab==='batches'?batchesHtml():(ex.length?`<p class="n3-note">The steps that pass between the course team and E&T Admin before each exam. Each side sees the other's status. The batch's own readiness items for the exam are listed under each one.</p>`+ex.map(exHtml).join(''):`<div class="empty"><b>No CMCE or CCEE in the next four months</b>Add the exam to the calendar (type Exam, or CMCE / CCEE in the title) with its batch.</div>`);
+ return `<div class="n3"><div class="tabs" role="tablist" style="margin-bottom:14px">${tabs.map(([k,l,n])=>`<button role="tab" aria-selected="${X.tab===k}" class="${X.tab===k?'on':''}" data-n3tab="${k}">${l}<span class="n">${n}</span></button>`).join('')}</div>${body}</div>`};
+
+ACT.examOpen=el=>{const id=el&&el.dataset?el.dataset.id:'';X.tab='exams';go('exams',true);load(true);if(id)setTimeout(()=>{const n=document.getElementById('ex-'+id);if(n)n.scrollIntoView({block:'center'})},300)};
+
+function stepAsk(id,key){
+ const venue=key==='venue_booked';
+ const m=openModal({title:venue?'Venue booked':'Mark as done',body:`<div class="n2-form"><label for="n3note">${venue?'Which venue? (it goes on the exam\'s calendar entry)':'Note (optional)'}</label><input id="n3note" maxlength="200" ${venue?'placeholder="e.g. Seminar hall, 2nd floor"':''}></div>`,
+  foot:'<button class="btn" data-x>Cancel</button><button class="btn pri" data-n3ok>Done</button>'});
+ m.el.querySelectorAll('[data-x]').forEach(b=>b.onclick=m.close);
+ m.el.addEventListener('click',async e=>{const g=e.target.closest('[data-n3ok]');if(!g)return;const note=m.el.querySelector('#n3note').value.trim();
+  if(venue&&!note){toast('Write the venue.','error');return}g.disabled=true;
+  try{await BE.rpc('hub_exam_step',{p_id:id,p_status:'done',p_note:note});m.close();toast('Done');await load(true)}catch(err){toast(errMsg(err),'error');g.disabled=false}})}
+
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('[data-n3tab]');if(t){X.tab=t.dataset.n3tab;render();return}
+ const p=e.target.closest('[data-n3plan]');if(p){p.disabled=true;try{const n=await BE.rpc('hub_exam_plan',{p_event:p.dataset.n3plan});toast(n?`Plan started: ${n} steps, each with an owner and a date`:'Plan already there');await load(true)}catch(err){toast(errMsg(err),'error');p.disabled=false}return}
+ const k=e.target.closest('[data-n3tick]');if(k){stepAsk(k.dataset.n3tick,k.dataset.key);return}
+ const u=e.target.closest('[data-n3undo],[data-n3na]');if(u){u.disabled=true;try{await BE.rpc('hub_exam_step',{p_id:u.dataset.n3undo||u.dataset.n3na,p_status:u.dataset.n3undo?'todo':'na',p_note:''});await load(true)}catch(err){toast(errMsg(err),'error');u.disabled=false}return}
+ const g=e.target.closest('[data-n3goexam]');if(g){e.preventDefault();X.tab='exams';render();setTimeout(()=>{const n=document.getElementById('ex-'+g.dataset.n3goexam);if(n)n.scrollIntoView({block:'center'})},50);return}
+ const w=e.target.closest('[data-n3wd]');if(w){e.preventDefault();if(ACT.admOpen)ACT.admOpen({dataset:{id:'withdrawals'}});return}
+});
+})();
+</script>
+
+<style>
+.cm1 .sec{border:1px solid var(--line,#e2e8f0);border-radius:12px;padding:14px;margin:0 0 12px}
+.cm1 .sec h4{margin:0 0 4px;font-size:15px}
+.cm1 .sec p{margin:4px 0;color:var(--ink2,#475569);font-size:13px}
+.cm1 .cmurl{display:flex;gap:6px;margin:8px 0}
+.cm1 .cmurl input{flex:1;font-family:monospace;font-size:12px}
+.cm1 .cmrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.cm1 .cmstate{font-size:12px;padding:2px 8px;border-radius:999px;background:#e2e8f0;color:#334155}
+.cm1 .cmstate.on{background:#dcfce7;color:#166534}
+.cm1 .cmerr{color:#b91c1c;font-size:12.5px;margin-top:6px}
+.cm1 ol{margin:6px 0 0 18px;padding:0;font-size:13px;color:var(--ink2,#475569)}
+</style>
+<script>
+/* Calendar and email (18 Dec 2026): a private calendar link for Google Calendar, and the morning email. Opt-in, per person. */
+(function(){
+  const fnUrl=name=>((typeof CONFIG!=='undefined'&&CONFIG.supabaseUrl)||'').replace(/\/+$/,'')+'/functions/v1/'+name;
+  const feedUrl=tok=>fnUrl('hub-calendar')+'/'+tok+'.ics';
+  const gcalAdd=url=>'https://calendar.google.com/calendar/r?cid='+encodeURIComponent(url.replace(/^https?:\/\//,'webcal://'));
+  const when=ms=>ms?new Date(ms).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+  async function openCalMail(){
+    let st=null,missing=false;
+    try{st=await BE.rpc('hub_notify_get')}catch(e){missing=true}
+    const m=openModal({title:'Calendar and email',body:'<div class="cm1" id="cm1"></div>',foot:'<button class="btn" data-x>Close</button>'});
+    m.el.querySelectorAll('[data-x]').forEach(b=>b.onclick=m.close);
+    const box=m.el.querySelector('#cm1');let fresh='';
+    const draw=()=>{
+      if(missing||!st){box.innerHTML='<div class="sec"><h4>Not ready yet</h4><p>The Ekatra admin needs to run <b>2026-12-18_calendar_mail.sql</b> on the database first.</p></div>';return}
+      const cal=st.calendar||{};
+      box.innerHTML=`<div class="sec"><h4>My Ekatra calendar in Google Calendar <span class="cmstate ${cal.on?'on':''}">${cal.on?'On':'Off'}</span></h4>
+        <p>Your meetings and events, and the due dates of your tasks, checklist items and exam steps, appear in your own Gmail calendar and keep themselves up to date (Google refreshes every few hours). Only what you can already see in Ekatra.</p>
+        ${fresh?`<p><b>Your private link</b>. Keep it to yourself: anyone with it can see your Ekatra calendar.</p>
+          <div class="cmurl"><input id="cm_url" readonly value="${esc(feedUrl(fresh))}"><button class="btn sm" data-cm="copy">Copy</button></div>
+          <div class="cmrow"><a class="btn pri sm" href="${esc(gcalAdd(feedUrl(fresh)))}" target="_blank" rel="noopener">Add to Google Calendar</a></div>
+          <ol><li>If the button does not work: open Google Calendar on a computer → <b>Other calendars +</b> → <b>From URL</b>.</li><li>Paste the link and press <b>Add calendar</b>. It shows as “Ekatra”.</li></ol>`:
+          cal.on?`<p>Link made ${esc(when(cal.createdAt))}${cal.lastUsedAt?` · last read by your calendar ${esc(when(cal.lastUsedAt))}`:' · not read by a calendar yet'}.</p>`:''}
+        <div class="cmrow">${cal.on?`<button class="btn sm" data-cm="new">Make a new link</button><button class="btn sm ghost" data-cm="off">Turn off</button>`:`<button class="btn pri sm" data-cm="new">Make my calendar link</button>`}</div>
+        ${cal.on&&!fresh?'<p style="font-size:12px">The link is shown only once. Lost it? Make a new link; the old one stops working.</p>':''}</div>
+      <div class="sec"><h4>Morning email <span class="cmstate ${st.dailyMail?'on':''}">${st.dailyMail?'On':'Off'}</span></h4>
+        <p>At 8:30 am: what is due or late for you, and today's events. Nothing is sent on a day with nothing to say.</p>
+        <label class="fl" style="display:block;margin-top:8px">Your email (Gmail or office)<input id="cm_em" type="email" value="${esc(st.email||st.suggestEmail||'')}" placeholder="name@gmail.com" style="width:100%"></label>
+        <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="cm_on" ${st.dailyMail?'checked':''} style="margin:0"> Send me the morning email</label>
+        <div class="cmrow"><button class="btn pri sm" data-cm="save">Save</button>${st.email?'<button class="btn sm" data-cm="test">Send me a test email</button>':''}</div>
+        ${st.lastMailDay?`<p style="font-size:12px">Last sent for ${esc(st.lastMailDay)}.</p>`:''}
+        ${st.lastError?`<div class="cmerr">Last email could not be sent: ${esc(st.lastError)}</div>`:''}</div>`;
+      const q=s=>box.querySelector(s);
+      box.querySelectorAll('[data-cm]').forEach(b=>b.onclick=async()=>{
+        const k=b.dataset.cm;b.disabled=true;
+        try{
+          if(k==='new'){if(st.calendar&&st.calendar.on&&!confirm('Make a new link? The old link stops working, so a calendar that uses it must be added again.'))return;
+            fresh=await BE.rpc('hub_cal_link_new');st=await BE.rpc('hub_notify_get');toast('Calendar link made')}
+          if(k==='off'){if(!confirm('Turn off your calendar link? Your Google Calendar stops getting Ekatra updates.'))return;
+            await BE.rpc('hub_cal_link_off');fresh='';st=await BE.rpc('hub_notify_get');toast('Calendar link turned off')}
+          if(k==='copy'){await copy(q('#cm_url').value,'Link copied');return}
+          if(k==='save'){st=await BE.rpc('hub_notify_save',{p_email:q('#cm_em').value.trim(),p_daily:q('#cm_on').checked});toast(st.dailyMail?'Morning email on':'Saved')}
+          if(k==='test'){const r=await BE.callFn('hub-mail-digest',{test:true});toast('Test email sent to '+(r&&r.to||'you'))}
+          draw();
+        }catch(e){toast(errMsg?errMsg(e):String(e.message||e),'error')}
+        finally{b.disabled=false}
+      });
+    };
+    draw();
+  }
+  window.openCalMail=openCalMail;
+  if(typeof ACT==='object')ACT.calMail=()=>openCalMail();
+})();
 </script>
 </body></html>
